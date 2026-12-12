@@ -23,8 +23,8 @@
 <link rel="icon" href="mark.svg">
 <link rel="preload" href="fonts/Lora_400Regular.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preload" href="fonts/DMSans_400Regular.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="styles.css?v=3">
-<script type="module" src="app.js?v=3"></script>
+<link rel="stylesheet" href="styles.css?v=4">
+<script type="module" src="app.js?v=4"></script>
 </head>
 <body>
 <a href="#welcome" class="skip">Skip to case introduction</a>
@@ -47,7 +47,7 @@
   </div>
   <img class="hero-art" src="port.webp" alt="" width="2172" height="724">
  </div>
- <section id="welcome" class="panel" aria-labelledby="brief-title">
+ <section id="welcome" tabindex="-1" class="panel" aria-labelledby="brief-title">
   <div class="brief">
    <p class="kicker">Enhanced due diligence</p>
    <h2 id="brief-title">Would you change the risk rating?</h2>
@@ -104,15 +104,15 @@
   </div>
  </details>
  <div class="columns" hidden>
-  <section class="panel evidence" id="evidence" aria-label="Case evidence">
+  <section class="panel evidence" id="evidence" tabindex="-1" aria-label="Case evidence">
    <div id="tabs" role="tablist" aria-label="Evidence sections"></div>
    <div id="section" role="tabpanel" tabindex="0"></div>
   </section>
   <aside id="side" aria-label="Your case work"></aside>
  </div>
  <footer>
-  <div class="case-links"><a href="/#edd-case-lab">More AML case exercises</a><a href="terms.html">Terms of Use</a><a href="terms.html#privacy">Privacy</a></div>
-  <p><strong>AI-generated case and sample analysis.</strong> <span id="disclaimer">This is an independent educational exercise. The people, organizations, and transactions in the case are fictional. Follow your institution's procedures for live cases.</span></p>
+  <div class="case-links"><a href="/#edd-case-lab">More AML case exercises</a><a href="terms.html">Terms of Use</a><a href="terms.html#privacy">Lab privacy</a><a href="/privacy.html">Site privacy policy</a><a href="/accessibility.html">Accessibility</a></div>
+  <p><strong>AI-generated case and sample analysis.</strong> <span id="disclaimer">This is an independent educational exercise. The people, organizations, and transactions in the case are fictional. Follow your institution's procedures for live cases.</span> AML with Sarah is independent. The views expressed are Sarah Slate’s own. They do not represent any current or former employer. References to public sources or named organizations do not imply endorsement.</p>
  </footer>
 </main>
 <div id="dock" hidden></div>

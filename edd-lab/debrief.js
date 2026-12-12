@@ -1,5 +1,6 @@
+export const independence = "AML with Sarah is independent. The views expressed are Sarah Slate’s own. They do not represent any current or former employer. References to public sources or named organizations do not imply endorsement."
 import {ratings,comparison,disclaimer} from './case.js'
-import {esc,entry,source} from './evidence.js'
+import {esc,entry,source} from './evidence.js?v=4'
 import {icon as i} from './icons.js'
 
 export const aiNotice = 'AI generated the fictional case and sample analysis. They may contain errors. Check the records and current guidance. This exercise provides no legal, regulatory or professional advice.'
@@ -29,11 +30,11 @@ export function debrief(s){
  <div class="hint transfer"><b>Try a change in the facts</b><p>Suppose Fernlock sends a verified, signed agreement covering both payments tomorrow. What concern remains, and how would you adjust monitoring?</p>
  <details><summary>See one approach</summary><p>The authorization gap would close. I’d still verify the forecast and watch for payments outside the agreement. If the next cycle matches, Moderate with a revised activity profile could be reasonable.</p></details></div>
  </div>
- <p class="fine">${disclaimer} This exercise provides no legal, regulatory or professional advice.</p>
- <p class="case-links"><a href="terms.html" target="_blank" rel="noopener noreferrer">Terms of Use</a><a href="terms.html#privacy" target="_blank" rel="noopener noreferrer">Privacy</a></p>`
+ <p class="fine">${disclaimer} ${independence} This exercise provides no legal, regulatory or professional advice.</p>
+ <p class="case-links"><a href="terms.html" target="_blank" rel="noopener noreferrer">Terms of Use</a><a href="terms.html#privacy" target="_blank" rel="noopener noreferrer">Lab privacy</a><a target="_blank" rel="noopener noreferrer" href="/privacy.html">Site privacy policy</a><a target="_blank" rel="noopener noreferrer" href="/accessibility.html">Accessibility</a></p>`
 }
 export const reviewText=s=>[
- 'AML with Sarah | EDD Case Lab','CASE 001   /   Alderwick Coffee Co.   /   October 15, 2026',disclaimer,aiNotice,
+ 'AML with Sarah | EDD Case Lab','CASE 001   /   Alderwick Coffee Co.   /   October 15, 2026',disclaimer,aiNotice,independence,
  'Terms of Use and privacy\nhttps://www.sarahslate.com/edd-lab/terms.html',
  'YOUR RECOMMENDATION   /   '+ratings[s.rating][0],s.why,s.next.trim()?'Next steps\n'+s.next:'',
  'YOUR RED FLAGS',s.flags.map(f=>source(f.id)+'\n'+f.text).join('\n\n')||'None',

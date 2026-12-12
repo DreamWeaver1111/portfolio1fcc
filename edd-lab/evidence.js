@@ -47,16 +47,16 @@ export function txHTML(s,f){
  ${filter('month','Month',[['all','All months'],['07','July'],['08','August'],['09','September']],f)}
  ${filter('type','Activity type',[['all','All activity'],['in','Incoming'],['out','Outgoing'],['ACH','ACH'],['Wire','Wires']],f)}
  </div>
- <div id="txResults">${results(s,f)}</div>
+ <div class="sr-only" role="status" id="txStatus"></div><div id="txResults">${results(s,f)}</div>
  <div class="panel-foot"><button class="outline" data-do="tab" data-id="2">${i('news')}Review adverse media</button></div>`
 }
 export function results(s,f){
  const rows=matching(f)
  const sum=dir=>rows.reduce((v,t)=>v+(Math.sign(t.amount)===dir?t.amount:0),0)
- return `<div class="totals" aria-live="polite"><div>Incoming<b>${money(sum(1))}</b></div><div>Outgoing<b>${money(sum(-1))}</b></div><div>Records<b>${rows.length} of ${tx.length}</b></div></div>
+ return `<div class="totals"><div>Incoming<b>${money(sum(1))}</b></div><div>Outgoing<b>${money(sum(-1))}</b></div><div>Records<b>${rows.length} of ${tx.length}</b></div></div>
  <div class="sortbar">${filter('order','Sort by',[['date','Oldest first'],['recent','Newest first'],['amount','Largest first']],f)}<button class="quiet" data-do="clear">Clear filters</button></div>
  ${rows.length?`<div class="tableheader ledger"><span>Date</span><span>Counterparty / Memo</span><span>Type</span><span>Amount</span></div>
- ${rows.map(t=>`<button class="ledger record" data-do="inspect" data-id="${t.id}"><span>${date(t)}</span><span>${flagged(s,t.id)?i('flag',15,'filled'):''}${t.name}<small>${t.memo}</small></span><span>${t.rail}</span><b class="${t.amount>0?'credit':''}">${t.amount>0?'+':'−'}${money(t.amount)}</b>${i('right',16)}</button>`).join('')}`:'<p class="empty">No transactions match these filters.</p>'}`
+ ${rows.map(t=>`<button class="ledger record" data-do="inspect" data-id="${t.id}"><span>${date(t)}</span><span>${flagged(s,t.id)?i('flag',15,'filled')+'<span class="sr-only"> Flagged </span>':''}${t.name}<small>${t.memo}</small></span><span>${t.rail}</span><b class="${t.amount>0?'credit':''}">${t.amount>0?'+':'−'}${money(t.amount)}</b>${i('right',16)}</button>`).join('')}`:'<p class="empty">No transactions match these filters.</p>'}`
 }
 export function mediaHTML(s){
  return `${heading(s,'Adverse media','M')}
@@ -72,7 +72,7 @@ export function mediaHTML(s){
 }
 export const docRow=(s,d)=>`<button data-do="inspect" data-id="${d.id}" class="doc">
  <span class="paper-icon">${i(d.kind?'file':'mail',21)}</span>
- <span><span class="fine">${d.id} &nbsp;·&nbsp; ${d.kind||'Response'} &nbsp;·&nbsp; ${d.date}</span><strong>${d.kind?d.title:d.org} ${flagged(s,d.id)?i('flag',15,'filled'):''}</strong></span>${i('right',18)}</button>`
+ <span><span class="fine">${d.id} &nbsp;·&nbsp; ${d.kind||'Response'} &nbsp;·&nbsp; ${d.date}</span><strong>${d.kind?d.title:d.org} ${flagged(s,d.id)?i('flag',15,'filled')+'<span class="sr-only"> Flagged </span>':''}</strong></span>${i('right',18)}</button>`
 export function docsHTML(s){
  return `${heading(s,'Documents','D')}<p class="secondary">Open a fictional record to inspect its source and supporting details.</p>
  <div class="doclist">${docs.map(d=>docRow(s,d)).join('')}</div>

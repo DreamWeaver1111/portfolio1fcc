@@ -1,7 +1,7 @@
 import {key, disclaimer, sections, requests, ratings} from './case.js'
-import {esc, renderers, results, detail, source, entry, allItems, flagButton, emptyFilter} from './evidence.js'
+import {esc, renderers, results, detail, source, entry, allItems, flagButton, emptyFilter} from './evidence.js?v=4'
 import {icon as i} from './icons.js'
-import {recap, debrief, reviewText, aiNotice} from './debrief.js?v=3'
+import {recap, debrief, reviewText, aiNotice, independence} from './debrief.js?v=4'
 
 const $=(q,root=document)=>root.querySelector(q)
 const $$=(q,root=document)=>[...root.querySelectorAll(q)]
@@ -31,7 +31,7 @@ function notify(text){
  clearTimeout(noticeTimer)
  noticeTimer=setTimeout(()=>message.classList.remove('show'),2600)
 }
-const btn=(action,label,icon,cls='outline',id='')=>`<button type="button" class="${cls}" data-do="${action}" data-id="${id}">${icon?i(icon,18):''}${label}</button>`
+const btn=(action,label,icon,cls='outline',id='')=>`<button type="button" class="${cls}"${cls==='mini'?' aria-label="'+label+(action==='requests'?' information request'+(label==='View'?'s':''):' red flag'+(label==='View'?'s':''))+'"':''} data-do="${action}" data-id="${id}">${icon?i(icon,18):''}${label}</button>`
 const primary=()=>s.final?btn('review','View sample analysis','book','primary'):btn('recommend','Make recommendation','clipboard','primary')
 function workContents(){
  const flags=s.flags.length
@@ -98,8 +98,9 @@ function closeAll(){
  modal.close()
  document.body.classList.remove('dialog-open')
  modal.innerHTML=''
- if(opener?.isConnected)opener.focus({preventScroll:true})
- else $('#tab'+s.tab)?.focus({preventScroll:true})
+ const replacement=$$('button[data-do]').find(el=>el.getClientRects().length&&el.dataset.do===opener?.dataset?.do&&el.dataset.id===opener?.dataset?.id&&el.className===opener?.className)
+ const target=opener?.isConnected&&opener!==document.body?opener:replacement||$('#tab'+s.tab)
+ target?.focus()
 }
 function back(){
  if(stack.length<=1)return closeAll()
@@ -112,7 +113,7 @@ function dialogView(title,content,actions='',wide=false){
  modal.innerHTML=`<div class="dialog-inner">
  <div class="dialog-head"><h2 id="modalTitle" tabindex="-1">${title}</h2><button type="button" class="icon-button" data-do="back" aria-label="Close">${i('close',23)}</button></div>
  <div class="dialog-body">${content}</div>
- ${actions?`<div class="dialog-foot">${['edit','flag','recommend'].includes(frame.name)?'<p class="validation" role="alert"></p>':''}<div class="dialog-actions">${actions}</div></div>`:''}</div>`
+ ${actions?`<div class="dialog-foot">${['edit','flag','recommend'].includes(frame.name)?'<p class="validation" id="case-warning" role="alert"></p>':''}<div class="dialog-actions">${actions}</div></div>`:''}</div>`
  if(!['reset','remove'].includes(frame.name)){
   const reference=desk.cloneNode(true)
   reference.open=!!frame.deskOpen
@@ -134,8 +135,8 @@ function guide(){
  <li><b>Make a recommendation.</b> Select a rating or defer, explain your reasoning and submit to see the Sample Investigator Analysis. The exercise has no score.</li>
  </ol>
  <div class="hint">Work stays in this browser. Nothing is sent to a customer or reviewer. Restart clears this case on this device. Use fictional information only.</div>
- <p class="fine">${aiNotice}</p><p class="fine">${disclaimer}</p>
- <p class="case-links"><a href="terms.html" target="_blank" rel="noopener noreferrer">Terms of Use</a><a href="terms.html#privacy" target="_blank" rel="noopener noreferrer">Privacy</a></p>`,btn('back','Return to case',null,'primary'))
+ <p class="fine">${aiNotice}</p><p class="fine">${disclaimer} ${independence}</p>
+ <p class="case-links"><a href="terms.html" target="_blank" rel="noopener noreferrer">Terms of Use</a><a href="terms.html#privacy" target="_blank" rel="noopener noreferrer">Lab privacy</a><a target="_blank" rel="noopener noreferrer" href="/privacy.html">Site privacy policy</a><a target="_blank" rel="noopener noreferrer" href="/accessibility.html">Accessibility</a></p>`,btn('back','Return to case',null,'primary'))
 }
 function renderModal(){
  const frame=current()
@@ -186,8 +187,20 @@ function recommendation(){
  <p class="fine">Submitting locks this attempt and reveals an AI-generated example. You can review your work or restart afterward.</p>
  `,shut('Back to case')+btn('submit','Submit recommendation','clipboard','primary'),true)
 }
+function clearError(){
+ for(const field of $$('[aria-invalid=true]',modal)){
+  field.removeAttribute('aria-invalid')
+  field.removeAttribute('aria-describedby')
+ }
+ $('.validation',modal).textContent=''
+}
 function error(message,input){
+ clearError()
  $('.validation',modal).textContent=message
+ for(const field of $$(input,modal)){
+  field.setAttribute('aria-invalid','true')
+  field.setAttribute('aria-describedby','case-warning')
+ }
  $(input,modal).focus()
 }
 function commitFlag(){
@@ -216,6 +229,7 @@ document.addEventListener('input',e=>{
  if(t.classList.contains('filter')){
   filters[n]=t.value
   $('#txResults').innerHTML=results(s,filters)
+  $('#txStatus').textContent=$$('#txResults .totals div').map(el=>el.firstChild.textContent+' '+el.lastChild.textContent).join('. ')
   if(n==='order')$('[name=order]').focus({preventScroll:true})
   return
  }
@@ -227,7 +241,7 @@ document.addEventListener('input',e=>{
  }
  if(n==='flagText')current().text=t.value
  if(n==='link')current().link=t.value
- if($('.validation',modal))$('.validation',modal).textContent=''
+ if(t.hasAttribute('aria-invalid')&&t.value.trim())clearError()
 })
 document.addEventListener('click',e=>{
  const el=e.target.closest('button[data-do]')
