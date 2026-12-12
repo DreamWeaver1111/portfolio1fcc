@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#103e35">
 <link rel="canonical" href="https://www.sarahslate.com/edd-lab/">
-<meta name="description" content="Try a free, fictional enhanced due diligence case. Examine two wires totaling $126,000 and compare your risk recommendation with a worked example.">
+<meta name="description" content="Practice enhanced due diligence in a free, AI-generated fictional case. Examine two wires totaling $126,000 and compare your reasoning with a sample analysis.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="AML with Sarah">
 <meta property="og:title" content="Would you change the risk rating? | EDD Case Lab">
-<meta property="og:description" content="The invoices match, but the payer isn’t the buyer. Investigate a fictional coffee importer and compare your decision with a sample analysis.">
+<meta property="og:description" content="The invoices match, but the payer isn’t the buyer. Investigate a fictional coffee importer in this AI-generated practice case.">
 <meta property="og:url" content="https://www.sarahslate.com/edd-lab/">
 <meta property="og:image" content="https://www.sarahslate.com/edd-lab/preview.jpg">
 <meta property="og:image:type" content="image/jpeg">
@@ -23,16 +23,16 @@
 <link rel="icon" href="mark.svg">
 <link rel="preload" href="fonts/Lora_400Regular.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preload" href="fonts/DMSans_400Regular.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="styles.css?v=2">
-<script type="module" src="app.js?v=2"></script>
+<link rel="stylesheet" href="styles.css?v=3">
+<script type="module" src="app.js?v=3"></script>
 </head>
 <body>
-<a href="#evidence" class="skip">Skip to evidence</a>
+<a href="#welcome" class="skip">Skip to case introduction</a>
 <header class="masthead">
  <div class="shell topbar">
   <a class="brand" href="/#edd-case-lab" aria-label="AML with Sarah · All case exercises"><img src="mark.svg" width="41" height="41" alt=""><span>AML <em>with</em> Sarah</span></a>
   <span class="lab">EDD Case Lab</span>
-  <nav aria-label="Case tools">
+  <nav aria-label="Case tools" hidden>
    <button data-do="guide"><span data-icon="book"></span>Case guide</button>
    <button data-do="reset" aria-label="Restart case" title="Restart case"><span data-icon="restart"></span><span>Restart</span></button>
   </nav>
@@ -41,14 +41,35 @@
 <main class="shell">
  <div class="hero">
   <div class="intro">
-   <div class="eyeline"><span class="eyebrow"><span data-icon="folder"></span>Fictional case 001</span><span class="pill" id="progress"></span></div>
+   <div class="eyeline"><span class="eyebrow"><span data-icon="folder"></span>Fictional case 001</span><span class="pill" id="progress">AI-generated</span></div>
    <h1>Alderwick Coffee Co.</h1>
    <div class="meta"><span><span data-icon="coffee"></span>Coffee importer</span><span><span data-icon="pin"></span>Port Briar, OR</span><span><span data-icon="calendar"></span>Oct 15, 2026</span></div>
   </div>
   <img class="hero-art" src="port.webp" alt="" width="2172" height="724">
  </div>
- <noscript>Enable JavaScript to use this interactive fictional case.</noscript>
- <details class="desk">
+ <section id="welcome" class="panel" aria-labelledby="brief-title">
+  <div class="brief">
+   <p class="kicker">Enhanced due diligence</p>
+   <h2 id="brief-title">Would you change the risk rating?</h2>
+   <p>Two wires totaling <strong>$126,000</strong> match the invoice amounts, but the payer isn’t the buyer. Review the evidence, request more information and explain what you’d do next.</p>
+   <p><strong>AI generated this fictional case and its sample analysis.</strong> They may contain errors. Check the evidence and current guidance. This exercise provides no legal, regulatory or professional advice.</p>
+  </div>
+  <div class="entry">
+   <h3>Before you begin</h3>
+   <p>Use fictional information only. Your notes and answers stay in this browser. <a href="terms.html#privacy" target="_blank" rel="noopener noreferrer">Privacy statement</a></p>
+   <p>Practice is free. Get written permission before reselling, repackaging or using the lab in commercial training.</p>
+   <form id="agreement" data-version="2026-12-12" hidden>
+    <div class="agree-line">
+     <input type="checkbox" id="accept" required autocomplete="off" aria-describedby="remember">
+     <label for="accept">I agree to the <a href="terms.html" target="_blank" rel="noopener noreferrer">Terms of Use</a>.</label>
+    </div>
+    <button type="submit" class="primary"><span id="enter-label">Start case</span><span data-icon="right"></span></button>
+    <p class="fine" id="remember">This browser remembers your acceptance when storage is available.</p>
+   </form>
+   <noscript>Enable JavaScript to open the interactive case.</noscript>
+  </div>
+ </section>
+ <details class="desk" hidden>
   <summary>
    <span data-icon="book"></span>Analyst Reference Desk
    <span class="desk-preview" aria-hidden="true">5 review questions · 2 FinCEN resources</span>
@@ -82,16 +103,19 @@
    </section>
   </div>
  </details>
- <div class="columns">
+ <div class="columns" hidden>
   <section class="panel evidence" id="evidence" aria-label="Case evidence">
    <div id="tabs" role="tablist" aria-label="Evidence sections"></div>
    <div id="section" role="tabpanel" tabindex="0"></div>
   </section>
   <aside id="side" aria-label="Your case work"></aside>
  </div>
- <footer><strong><a href="/#edd-case-lab">More AML case exercises</a></strong><p id="disclaimer"></p></footer>
+ <footer>
+  <div class="case-links"><a href="/#edd-case-lab">More AML case exercises</a><a href="terms.html">Terms of Use</a><a href="terms.html#privacy">Privacy</a></div>
+  <p><strong>AI-generated case and sample analysis.</strong> <span id="disclaimer">This is an independent educational exercise. The people, organizations, and transactions in the case are fictional. Follow your institution's procedures for live cases.</span></p>
+ </footer>
 </main>
-<div id="dock"></div>
+<div id="dock" hidden></div>
 <dialog id="modal" aria-labelledby="modalTitle"></dialog>
 <div id="notice" role="status" aria-live="polite"></div>
 </body>

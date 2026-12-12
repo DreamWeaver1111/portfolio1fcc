@@ -2,6 +2,9 @@ import {ratings,comparison,disclaimer} from './case.js'
 import {esc,entry,source} from './evidence.js'
 import {icon as i} from './icons.js'
 
+export const aiNotice = 'AI generated the fictional case and sample analysis. They may contain errors. Check the records and current guidance. This exercise provides no legal, regulatory or professional advice.'
+const sampleLabel = 'Sample Investigator Analysis'
+
 const sample = [
  ['Compare the deposits with the profile','Alderwick received $124,800 in July and $132,500 in August. September brought in $246,000, which is $96,000 above the expected ceiling. Excluding Rillstone’s $126,000 leaves $120,000 from familiar buyers. The two new wires explain the spike.',['D1','T20','T24']],
  ['Separate delivery from authority to pay','Both wires match Fernlock invoices in amount, date and memo. Carrier receipts support delivery of 300 and 480 bags. Fernlock confirmed Rillstone’s authority for the $48,000 payment. The only signed direction covers AW-419. The evidence supports the sale behind AW-426. It still leaves open whether Fernlock authorized Rillstone to pay the $78,000.',['D2','D3','D5','R1','R2']],
@@ -19,22 +22,24 @@ export function debrief(s){
  return `<div class="decision"><span class="kicker">Your recommendation</span><h3>${ratings[s.rating][0]}</h3>
  <p class="literal">${esc(s.why)}</p>${s.next.trim()?`<h4>Your next steps</h4><p class="literal">${esc(s.next)}</p>`:''}${recap(s)}</div>
  <div class="sample">
- <span class="kicker">Expert sample analysis</span><h3>Raise to High pending verification</h3>
- <p>This is one defensible reading of the full file, including all four responses. There’s no score. Compare the evidence you relied on with the evidence below.</p>
+ <span class="kicker">${sampleLabel}</span><h3>Raise to High pending verification</h3>
+ <p>This AI-generated example uses all four responses. It may contain errors. Other recommendations can be reasonable. Which facts led you to the same conclusion or a different one?</p>
  <div class="hint"><b>Compare your judgment</b><p>${comparison[s.rating]}</p></div>
  ${sample.map(([heading,body,refs])=>`<h4>${heading}</h4><p>${body}</p>${tags(s,refs)}`).join('')}
  <div class="hint transfer"><b>Try a change in the facts</b><p>Suppose Fernlock sends a verified, signed agreement covering both payments tomorrow. What concern remains, and how would you adjust monitoring?</p>
  <details><summary>See one approach</summary><p>The authorization gap would close. I’d still verify the forecast and watch for payments outside the agreement. If the next cycle matches, Moderate with a revised activity profile could be reasonable.</p></details></div>
  </div>
- <p class="fine">${disclaimer}</p>`
+ <p class="fine">${disclaimer} This exercise provides no legal, regulatory or professional advice.</p>
+ <p class="case-links"><a href="terms.html" target="_blank" rel="noopener noreferrer">Terms of Use</a><a href="terms.html#privacy" target="_blank" rel="noopener noreferrer">Privacy</a></p>`
 }
 export const reviewText=s=>[
- 'AML with Sarah | EDD Case Lab','CASE 001   /   Alderwick Coffee Co.   /   October 15, 2026',disclaimer,
+ 'AML with Sarah | EDD Case Lab','CASE 001   /   Alderwick Coffee Co.   /   October 15, 2026',disclaimer,aiNotice,
+ 'Terms of Use and privacy\nhttps://www.sarahslate.com/edd-lab/terms.html',
  'YOUR RECOMMENDATION   /   '+ratings[s.rating][0],s.why,s.next.trim()?'Next steps\n'+s.next:'',
  'YOUR RED FLAGS',s.flags.map(f=>source(f.id)+'\n'+f.text).join('\n\n')||'None',
  'INFORMATION REQUESTS',s.asked.map(id=>source(id)+'\n'+entry(id).text).join('\n\n')||'None',
  'CASE NOTES',s.notes.trim()||'None',
- 'EXPERT SAMPLE   /   High pending verification','One possible assessment using all four responses. There is no single correct answer.',
+ sampleLabel+'   /   High pending verification','One possible AI-generated assessment using all four responses. There is no single correct answer.',
  comparison[s.rating],...sample.map(([h,p,refs])=>h+'\n'+p+(refs.length?'\nEvidence  ·  '+refs.join(', '):''))
 ].filter(Boolean).join('\n\n')
 

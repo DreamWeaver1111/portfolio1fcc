@@ -1,15 +1,23 @@
 import {key, disclaimer, sections, requests, ratings} from './case.js'
 import {esc, renderers, results, detail, source, entry, allItems, flagButton, emptyFilter} from './evidence.js'
 import {icon as i} from './icons.js'
-import {recap, debrief, reviewText} from './debrief.js'
+import {recap, debrief, reviewText, aiNotice} from './debrief.js?v=3'
 
 const $=(q,root=document)=>root.querySelector(q)
 const $$=(q,root=document)=>[...root.querySelectorAll(q)]
 const modal=$('#modal')
 const desk=$('main > .desk')
+const agreement=$('#agreement')
+const termsKey='aml-sarah.alderwick.terms'
 const fresh=()=>({tab:0,seen:[0],flags:[],asked:[],notes:'',rating:null,why:'',next:'',final:false})
 let s=fresh(), filters=emptyFilter(), saved=false
-try{const stored=JSON.parse(localStorage.getItem(key));if(stored&&stored.seen&&sections[stored.tab])s=stored}catch{}
+try{
+ const stored=JSON.parse(localStorage.getItem(key))
+ if(stored&&stored.seen&&sections[stored.tab]){
+  s=stored
+  $('#enter-label').textContent=s.final?'Review submitted case':'Continue case'
+ }
+}catch{}
 const storageLabel=()=>saved?'Saved on this device':'Session only · storage unavailable'
 function save(){
  try { localStorage.setItem(key,JSON.stringify(s));saved=true }catch{saved=false}
@@ -123,10 +131,11 @@ function guide(){
  <li><b>Review the evidence.</b> Compare the expected activity with the ledger. Open individual transactions, read both articles and inspect the supporting records. The progress bar counts sections opened.</li>
  <li><b>Build your case.</b> Use “Flag evidence” to link a concern to a record. Keep explanations, mitigating facts and uncertainties in Case notes.</li>
  <li><b>Request information.</b> Open Info requests in the analyst workspace. Choose a question to receive an immediate simulated response. Revisit it in Documents.</li>
- <li><b>Make a recommendation.</b> Select a rating or defer, explain your reasoning and submit to see a sample analysis. The exercise rewards judgment and has no score.</li>
+ <li><b>Make a recommendation.</b> Select a rating or defer, explain your reasoning and submit to see the Sample Investigator Analysis. The exercise has no score.</li>
  </ol>
  <div class="hint">Work stays in this browser. Nothing is sent to a customer or reviewer. Restart clears this case on this device. Use fictional information only.</div>
- <p class="fine">${disclaimer}</p>`,btn('back','Return to case',null,'primary'))
+ <p class="fine">${aiNotice}</p><p class="fine">${disclaimer}</p>
+ <p class="case-links"><a href="terms.html" target="_blank" rel="noopener noreferrer">Terms of Use</a><a href="terms.html#privacy" target="_blank" rel="noopener noreferrer">Privacy</a></p>`,btn('back','Return to case',null,'primary'))
 }
 function renderModal(){
  const frame=current()
@@ -174,7 +183,7 @@ function recommendation(){
  ${ratings.map(([label,desc],j)=>`<label class="radio"><input type="radio" name="rating" value="${j}" ${s.rating===j?'checked':''}><span><b>${label}</b>${desc}</span></label>`).join('')}</fieldset>
  <label class="field">Your rationale<textarea name="why" rows="4" maxlength="5000" placeholder="Cite the evidence, weigh possible explanations and describe what remains uncertain.">${esc(s.why)}</textarea></label>
  <label class="field">Next steps (optional)<textarea name="next" rows="2" maxlength="2000" placeholder="What would you verify or monitor, and when?">${esc(s.next)}</textarea></label>
- <p class="fine">Submitting locks this attempt and reveals the sample analysis. You can review your work or restart afterward.</p>
+ <p class="fine">Submitting locks this attempt and reveals an AI-generated example. You can review your work or restart afterward.</p>
  `,shut('Back to case')+btn('submit','Submit recommendation','clipboard','primary'),true)
 }
 function error(message,input){
@@ -262,6 +271,26 @@ modal.addEventListener('cancel',e=>{
 })
 modal.addEventListener('click',e=>{if(e.target===modal)back()})
 $$('[data-icon]').forEach(span=>span.outerHTML=i(span.dataset.icon,span.closest('nav')?18:17))
-$('#disclaimer').textContent=disclaimer
-save()
-paint()
+function enterCase(moveFocus){
+ $('#welcome').hidden=true
+ for(const el of [desk,$('.columns'),$('#dock'),$('.topbar nav')])el.hidden=false
+ $('.skip').href='#evidence'
+ $('.skip').textContent='Skip to evidence'
+ save()
+ paint()
+ if(moveFocus)$('#tab'+s.tab).focus()
+}
+// Only the terms version is remembered. A change in terms leaves the case record intact.
+let accepted=false
+try{accepted=localStorage.getItem(termsKey)===agreement.dataset.version}catch{}
+if(accepted)enterCase(false)
+else {
+ agreement.hidden=false
+ $('#accept').checked=false
+ agreement.addEventListener('submit',e=>{
+  e.preventDefault()
+  if(!agreement.reportValidity())return
+  try{localStorage.setItem(termsKey,agreement.dataset.version)}catch{}
+  enterCase(true)
+ })
+}
