@@ -23,8 +23,8 @@
 <link rel="icon" href="mark.svg">
 <link rel="preload" href="fonts/Lora_400Regular.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preload" href="fonts/DMSans_400Regular.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="styles.css">
-<script type="module" src="app.js"></script>
+<link rel="stylesheet" href="styles.css?v=2">
+<script type="module" src="app.js?v=2"></script>
 </head>
 <body>
 <a href="#evidence" class="skip">Skip to evidence</a>
@@ -48,6 +48,40 @@
   <img class="hero-art" src="port.webp" alt="" width="2172" height="724">
  </div>
  <noscript>Enable JavaScript to use this interactive fictional case.</noscript>
+ <details class="desk">
+  <summary>
+   <span data-icon="book"></span>Analyst Reference Desk
+   <span class="desk-preview" aria-hidden="true">5 review questions · 2 FinCEN resources</span>
+   <span data-icon="down"></span>
+  </summary>
+  <div class="desk-body" role="region" aria-label="Review questions and FinCEN resources" tabindex="0">
+   <section>
+    <h3>New to enhanced due diligence?</h3>
+    <p>A red flag is a starting point. Use these questions and the FinCEN readings below to weigh the evidence before you recommend a risk rating.</p>
+    <ol>
+     <li>What activity would you expect from this customer?</li>
+     <li>What changed, and when?</li>
+     <li>What could legitimately explain the change?</li>
+     <li>Which records support or challenge that explanation?</li>
+     <li>What would you still need to verify?</li>
+    </ol>
+   </section>
+   <section>
+    <h3>Optional FinCEN reading</h3>
+    <p class="fine">Both links open in a new tab.</p>
+    <div class="reading">
+     <a href="https://www.fincen.gov/resources/advisories/fincen-advisory-fin-2010-a001/" target="_blank" rel="noopener noreferrer">Trade-based money laundering <span aria-hidden="true">↗</span></a>
+     <p class="fine">Advisory · FIN-2010-A001 · Feb 18, 2010</p>
+     <p>Start with “Potential Indicators of Trade-Based Money Laundering.” Compare the payer with the buyer listed on the invoice.</p>
+    </div>
+    <div class="reading">
+     <a href="https://www.fincen.gov/system/files/2020-08/FinCEN_Guidance_CDD_508_FINAL.pdf" target="_blank" rel="noopener noreferrer">Customer due diligence FAQs (PDF) <span aria-hidden="true">↗</span></a>
+     <p class="fine">Guidance · FIN-2020-G002 · Aug 3, 2020</p>
+     <p>Read Q1 for expected activity and media searches, Q2 for customer risk profiles and Q3 for when to reassess risk.</p>
+    </div>
+   </section>
+  </div>
+ </details>
  <div class="columns">
   <section class="panel evidence" id="evidence" aria-label="Case evidence">
    <div id="tabs" role="tablist" aria-label="Evidence sections"></div>

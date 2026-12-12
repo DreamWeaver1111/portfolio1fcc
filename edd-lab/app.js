@@ -6,6 +6,7 @@ import {recap, debrief, reviewText} from './debrief.js'
 const $=(q,root=document)=>root.querySelector(q)
 const $$=(q,root=document)=>[...root.querySelectorAll(q)]
 const modal=$('#modal')
+const desk=$('main > .desk')
 const fresh=()=>({tab:0,seen:[0],flags:[],asked:[],notes:'',rating:null,why:'',next:'',final:false})
 let s=fresh(), filters=emptyFilter(), saved=false
 try{const stored=JSON.parse(localStorage.getItem(key));if(stored&&stored.seen&&sections[stored.tab])s=stored}catch{}
@@ -64,7 +65,7 @@ function changeTab(idx){
  save()
  paint()
  $('#tab'+idx).focus({preventScroll:true})
- if($('#tabs').getBoundingClientRect().top<0) $('#evidence').scrollIntoView({block:'start'})
+ if($('#tabs').getBoundingClientRect().top<desk.getBoundingClientRect().bottom) $('#evidence').scrollIntoView({block:'start'})
 }
 $('#tabs').addEventListener('keydown',e=>{
  const idx={ArrowRight:(s.tab+1)%4,ArrowLeft:(s.tab+3)%4,Home:0,End:3}[e.key]
@@ -76,7 +77,11 @@ const current=()=>stack.at(-1)
 const shut=(label='Close')=>btn('back',label,null,'outline')
 function show(name,id='',data={}){
  if(!stack.length)opener=document.activeElement
- else {current().scroll=$('.dialog-body',modal)?.scrollTop||0; current().focus=$$('button,input,textarea,select,summary',modal).indexOf(document.activeElement)}
+ else {
+  current().scroll=$('.dialog-body',modal).scrollTop
+  current().deskOpen=$('.desk',modal)?.open
+  current().focus=$$('button,input,textarea,select,summary',modal).indexOf(document.activeElement)
+ }
  stack.push({name,id,...data})
  renderModal()
 }
@@ -100,6 +105,11 @@ function dialogView(title,content,actions='',wide=false){
  <div class="dialog-head"><h2 id="modalTitle" tabindex="-1">${title}</h2><button type="button" class="icon-button" data-do="back" aria-label="Close">${i('close',23)}</button></div>
  <div class="dialog-body">${content}</div>
  ${actions?`<div class="dialog-foot">${['edit','flag','recommend'].includes(frame.name)?'<p class="validation" role="alert"></p>':''}<div class="dialog-actions">${actions}</div></div>`:''}</div>`
+ if(!['reset','remove'].includes(frame.name)){
+  const reference=desk.cloneNode(true)
+  reference.open=!!frame.deskOpen
+  $('.dialog-body',modal).prepend(reference)
+ }
  document.body.classList.add('dialog-open')
  if(!modal.open)modal.showModal()
  const prev=$$('button,input,textarea,select,summary',modal)[frame.focus]
@@ -236,7 +246,20 @@ document.addEventListener('click',e=>{
  default:return show(action,id)
  }
 })
-modal.addEventListener('cancel',e=>{e.preventDefault();back()})
+function collapseDesk(event,reference){
+ if(!reference?.open)return false
+ event.preventDefault()
+ reference.open=false
+ $('summary',reference).focus()
+ return true
+}
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!modal.open&&desk.contains(document.activeElement))collapseDesk(e,desk)
+})
+modal.addEventListener('cancel',e=>{
+ if(collapseDesk(e,$('.desk',modal)))return
+ e.preventDefault();back()
+})
 modal.addEventListener('click',e=>{if(e.target===modal)back()})
 $$('[data-icon]').forEach(span=>span.outerHTML=i(span.dataset.icon,span.closest('nav')?18:17))
 $('#disclaimer').textContent=disclaimer
