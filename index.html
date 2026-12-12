@@ -30,12 +30,23 @@
 .back-to-top:hover { background: #395543; }
 .sample-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}.sample-card{min-width:0;padding:clamp(16px,3vw,26px);border:1px solid var(--line);background:#fffdf7}.sample-card .eyebrow{margin-top:0}.sample-details{margin-top:20px}.sample-details h4{margin:20px 0 6px}.sample-details blockquote{margin:8px 0 0;padding:0 0 0 12px;border-left:3px solid var(--gold)}.sample-details ul{padding-left:20px}.sample-details li+li{margin-top:8px}.sample-table{width:100%;border-collapse:collapse;font-size:.875rem;text-align:left}.sample-table caption{text-align:left;margin-bottom:8px}.sample-table th,.sample-table td{padding:7px 4px;vertical-align:top;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.sample-table th[scope=row]{font-weight:normal}.sample-table td:nth-child(2){white-space:nowrap}.edd-findings td:nth-child(2){white-space:normal}@media(max-width:850px){.sample-grid{grid-template-columns:1fr}}
 .sample-card-wide{grid-column:1 / -1}
+.lab-feature{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:center;gap:24px 42px;margin:0 auto;padding:clamp(22px,3.6vw,44px);background:#fffdf7;border:1px solid var(--line);border-top:3px solid var(--gold)}
+.lab-feature h2{font-size:clamp(34px,4.3vw,48px);margin:12px 0 16px}
+.lab-feature p{margin:0 0 16px}
+.lab-feature .eyebrow{letter-spacing:1.8px;font-size:12px}
+.lab-feature .button{margin-top:6px;font-size:15px}
+.lab-feature img{display:block;width:100%;height:auto;mix-blend-mode:multiply}
+.lab-art{margin:0;text-align:center}
+.lab-art figcaption{font:italic 19px/1.5 Georgia,serif;margin-top:10px;color:var(--muted)}
+.lab-other{display:flex;gap:8px 22px;flex-wrap:wrap;justify-content:center;margin:22px 0 0;font-size:14px}
+.lab-other a{text-underline-offset:4px}
+@media(max-width:780px){.lab-feature{grid-template-columns:1fr;gap:14px}.lab-art{grid-row:1;max-width:410px;justify-self:center}.lab-art figcaption{display:none}.lab-other{justify-content:flex-start}}
 </style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <div class="wrap">
-<header id="page-top" tabindex="-1"><a href="#" class="brand" aria-label="Sarah Slate home">Sarah Slate<span>.</span></a><nav aria-label="Main navigation"><a href="#about">About</a><a href="#experience">Experience</a><a href="#work-sample">Work Samples</a><a href="#aml-case-exercises">AML Case Exercises</a><a href="#contact">Connect</a></nav></header>
+<header id="page-top" tabindex="-1"><a href="#" class="brand" aria-label="Sarah Slate home">Sarah Slate<span>.</span></a><nav aria-label="Main navigation"><a href="#about">About</a><a href="#experience">Experience</a><a href="#work-sample">Work Samples</a><a href="#edd-case-lab">AML Case Exercises</a><a href="#contact">Connect</a></nav></header>
 <main id="main">
 <div class="hero">
 <div><div class="eyebrow">Financial crimes professional · Colorado Springs</div><h1>Careful analysis.<br><em>Clear perspective.</em></h1><p class="intro">I’m Sarah, a financial crimes professional bringing curiosity, sound judgment, and attention to detail to AML and fraud investigations. I previously led AML investigations and now work as a Fraud Analyst II. I’m open to U.S. remote AML investigation roles.</p><div class="buttons"><a class="button" href="sarah-slate-resume.pdf">View Résumé (PDF)</a><a class="text-link" href="#work-sample">View work samples</a></div></div>
@@ -118,6 +129,19 @@
 </details>
 </article>
 </div>
+</section>
+<section id="edd-case-lab" aria-labelledby="lab-heading">
+<article class="lab-feature">
+<div>
+<p class="eyebrow">AML with Sarah · Interactive case 001</p>
+<h2 id="lab-heading">EDD Case Lab</h2>
+<p>A coffee importer receives two wires totaling <strong>$126,000</strong>. Both match invoices, but the payer isn’t the buyer. Would you change the customer’s risk rating?</p>
+<p>Practice enhanced due diligence with a fictional case. Review the records, request more information and compare your recommendation with a sample analysis.</p>
+<a class="button" href="/edd-lab/">Open the EDD Case Lab</a>
+</div>
+<figure class="lab-art"><img alt="" src="/edd-lab/port.webp" width="2172" height="724" loading="lazy"><figcaption>Alderwick Coffee Co.</figcaption></figure>
+</article>
+<div class="lab-other"><strong>More AML case exercises</strong><a href="#aml-case-exercises">Wire review</a><a href="#mexc-global-training-exercise">MEXC Global effective date</a></div>
 </section>
 <section id="aml-case-exercises" aria-labelledby="wire-title">
 <div class="exercise">

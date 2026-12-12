@@ -1,0 +1,40 @@
+import {ratings,comparison,disclaimer} from './case.js'
+import {esc,entry,source} from './evidence.js'
+import {icon as i} from './icons.js'
+
+const sample = [
+ ['Compare the deposits with the profile','Alderwick received $124,800 in July and $132,500 in August. September brought in $246,000, which is $96,000 above the expected ceiling. Excluding Rillstone’s $126,000 leaves $120,000 from familiar buyers. The two new wires explain the spike.',['D1','T20','T24']],
+ ['Separate delivery from authority to pay','Both wires match Fernlock invoices in amount, date and memo. Carrier receipts support delivery of 300 and 480 bags. Fernlock confirmed Rillstone’s authority for the $48,000 payment. The only signed direction covers AW-419. The evidence supports the sale behind AW-426. It still leaves open whether Fernlock authorized Rillstone to pay the $78,000.',['D2','D3','D5','R1','R2']],
+ ['Weigh each media hit separately','The registry links the wire originator to RF-2846, the firm named in the civil complaint. The claim concerns invoice financing, which makes it relevant. Rillstone denies it, and there is no finding against Alderwick. I would give little weight to the rent case. The reported age of 58 conflicts with the owner’s birth year of 1984. A shared name alone is weak evidence.',['M1','R3','M2','D1']],
+ ['Test the apparent movement of funds','A $71,500 wire followed the $78,000 receipt by one day. Solvena was paid in July and August, and its invoice predates the receipt. The amount and due date match. September’s two supplier wires total $92,300, within the expected range. Timing alone does not establish that Alderwick passed Rillstone’s funds through.',['T05','T12','T24','T25','D4']],
+ ['Set a decision point','I would keep the relationship open and raise the rating to High for now. The missing authorization affects a large share of September receipts, and the customer expects another possible advance. I would ask the relationship manager to obtain direct confirmation from Fernlock and the agreement covering AW-426 within ten business days. Until then I would review further third-party credits as they arrive.',['R1','R4']],
+ ['What could change the recommendation?','If Fernlock confirms the second advance, the agreement covers it and future receipts fit an updated profile, I would consider Moderate again. If Fernlock denies authorization or inconsistent payments continue, I would escalate the discrepancy for separate investigation. Another analyst could reasonably keep Moderate with a short review window and documented controls. A risk rating alone does not settle any reporting question.',[]]
+]
+const tags=(s,ids)=>ids.length?`<div class="tags">${ids.map(id=>`<button data-do="inspect" data-id="${id}" aria-label="Read ${source(id)}${id.startsWith('R')&&!s.asked.includes(id)?', not requested':''}" title="${source(id)}">${i('file',14)}${id}${id.startsWith('R')&&!s.asked.includes(id)?' · not requested':''}</button>`).join('')}</div>`:''
+export const recap=s=>`<details class="recap"><summary>Your case record · ${s.flags.length} red flag${s.flags.length===1?'':'s'}</summary>
+ ${s.flags.map(f=>`<h4>${source(f.id)}</h4><p class="literal">${esc(f.text)}</p>`).join('')}
+ <h4>Information requested</h4><p>${s.asked.map(id=>entry(id).title).join(' · ')||'None'}</p>
+ <h4>Case notes</h4><p class="literal">${esc(s.notes)||'No notes recorded.'}</p></details>`
+export function debrief(s){
+ return `<div class="decision"><span class="kicker">Your recommendation</span><h3>${ratings[s.rating][0]}</h3>
+ <p class="literal">${esc(s.why)}</p>${s.next.trim()?`<h4>Your next steps</h4><p class="literal">${esc(s.next)}</p>`:''}${recap(s)}</div>
+ <div class="sample">
+ <span class="kicker">Expert sample analysis</span><h3>Raise to High pending verification</h3>
+ <p>This is one defensible reading of the full file, including all four responses. There’s no score. Compare the evidence you relied on with the evidence below.</p>
+ <div class="hint"><b>Compare your judgment</b><p>${comparison[s.rating]}</p></div>
+ ${sample.map(([heading,body,refs])=>`<h4>${heading}</h4><p>${body}</p>${tags(s,refs)}`).join('')}
+ <div class="hint transfer"><b>Try a change in the facts</b><p>Suppose Fernlock sends a verified, signed agreement covering both payments tomorrow. What concern remains, and how would you adjust monitoring?</p>
+ <details><summary>See one approach</summary><p>The authorization gap would close. I’d still verify the forecast and watch for payments outside the agreement. If the next cycle matches, Moderate with a revised activity profile could be reasonable.</p></details></div>
+ </div>
+ <p class="fine">${disclaimer}</p>`
+}
+export const reviewText=s=>[
+ 'AML with Sarah | EDD Case Lab','CASE 001   /   Alderwick Coffee Co.   /   October 15, 2026',disclaimer,
+ 'YOUR RECOMMENDATION   /   '+ratings[s.rating][0],s.why,s.next.trim()?'Next steps\n'+s.next:'',
+ 'YOUR RED FLAGS',s.flags.map(f=>source(f.id)+'\n'+f.text).join('\n\n')||'None',
+ 'INFORMATION REQUESTS',s.asked.map(id=>source(id)+'\n'+entry(id).text).join('\n\n')||'None',
+ 'CASE NOTES',s.notes.trim()||'None',
+ 'EXPERT SAMPLE   /   High pending verification','One possible assessment using all four responses. There is no single correct answer.',
+ comparison[s.rating],...sample.map(([h,p,refs])=>h+'\n'+p+(refs.length?'\nEvidence  ·  '+refs.join(', '):''))
+].filter(Boolean).join('\n\n')
+

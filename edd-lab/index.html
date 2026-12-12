@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#103e35">
+<link rel="canonical" href="https://www.sarahslate.com/edd-lab/">
+<meta name="description" content="Try a free, fictional enhanced due diligence case. Examine two wires totaling $126,000 and compare your risk recommendation with a worked example.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AML with Sarah">
+<meta property="og:title" content="Would you change the risk rating? | EDD Case Lab">
+<meta property="og:description" content="The invoices match, but the payer isn’t the buyer. Investigate a fictional coffee importer and compare your decision with a sample analysis.">
+<meta property="og:url" content="https://www.sarahslate.com/edd-lab/">
+<meta property="og:image" content="https://www.sarahslate.com/edd-lab/preview.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Two wires. $126,000. Would you change the risk rating? An interactive EDD case from AML with Sarah.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>EDD Case Lab | AML with Sarah</title>
+<link rel="icon" href="mark.svg">
+<link rel="preload" href="fonts/Lora_400Regular.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="fonts/DMSans_400Regular.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<a href="#evidence" class="skip">Skip to evidence</a>
+<header class="masthead">
+ <div class="shell topbar">
+  <a class="brand" href="/#edd-case-lab" aria-label="AML with Sarah · All case exercises"><img src="mark.svg" width="41" height="41" alt=""><span>AML <em>with</em> Sarah</span></a>
+  <span class="lab">EDD Case Lab</span>
+  <nav aria-label="Case tools">
+   <button data-do="guide"><span data-icon="book"></span>Case guide</button>
+   <button data-do="reset" aria-label="Restart case" title="Restart case"><span data-icon="restart"></span><span>Restart</span></button>
+  </nav>
+ </div>
+</header>
+<main class="shell">
+ <div class="hero">
+  <div class="intro">
+   <div class="eyeline"><span class="eyebrow"><span data-icon="folder"></span>Fictional case 001</span><span class="pill" id="progress"></span></div>
+   <h1>Alderwick Coffee Co.</h1>
+   <div class="meta"><span><span data-icon="coffee"></span>Coffee importer</span><span><span data-icon="pin"></span>Port Briar, OR</span><span><span data-icon="calendar"></span>Oct 15, 2026</span></div>
+  </div>
+  <img class="hero-art" src="port.webp" alt="" width="2172" height="724">
+ </div>
+ <noscript>Enable JavaScript to use this interactive fictional case.</noscript>
+ <div class="columns">
+  <section class="panel evidence" id="evidence" aria-label="Case evidence">
+   <div id="tabs" role="tablist" aria-label="Evidence sections"></div>
+   <div id="section" role="tabpanel" tabindex="0"></div>
+  </section>
+  <aside id="side" aria-label="Your case work"></aside>
+ </div>
+ <footer><strong><a href="/#edd-case-lab">More AML case exercises</a></strong><p id="disclaimer"></p></footer>
+</main>
+<div id="dock"></div>
+<dialog id="modal" aria-labelledby="modalTitle"></dialog>
+<div id="notice" role="status" aria-live="polite"></div>
+</body>
+</html>

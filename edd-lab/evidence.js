@@ -1,0 +1,90 @@
+import {profile, trigger, owners, expectations, tx, media, docs, requests} from './case.js'
+import {icon as i} from './icons.js'
+
+export const esc = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")
+export const money = n => '$'+Math.abs(n).toLocaleString('en-US')
+export const date = t => ({'07':'Jul','08':'Aug','09':'Sep'}[t.date.slice(0,2)]+' '+Number(t.date.slice(-2)))
+export const allItems = [...tx,...media,...docs,...requests]
+export const entry = id => allItems.find(x=>x.id===id)
+export const source = id => {
+ const item=entry(id)
+ if(!item) return ({P:'Customer profile',T:'Transaction history',M:'Adverse media',D:'Supporting documents'})[id] || 'Case file'
+ return id+' · '+(item.rail ? date(item)+' · '+item.name+' · '+money(item.amount) : item.title)
+}
+export const emptyFilter=()=>({month:'all',type:'all',q:'',order:'date'})
+export function flagged(s,id){return s.flags.some(f=>f.id===id)}
+export function flagButton(s,id,label='Add red flag'){
+ if(s.final) return ''
+ const active=flagged(s,id)
+ return `<button class="outline compact flag-btn" data-do="flag" data-id="${id}">${i('flag',16,active?'filled':'')}${active?'Flagged':label}</button>`
+}
+export const pairs=rows=>`<dl class="pairs">${rows.map(([label,value])=>`<div><dt>${label}</dt><dd>${label==='Current risk rating'?`<span class="rating">${value}</span>`:value}</dd></div>`).join('')}</dl>`
+export const lines=rows=>`<dl class="lines">${rows.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`
+const heading=(s,title,id)=>`<div class="section-head"><h2>${title}</h2>${flagButton(s,id,'Flag evidence')}</div>`
+export function profileHTML(s){
+ return `${heading(s,'Customer profile','P')}
+ <div class="callout"><div>${i('search',21)}</div><div><h3>Reason for review</h3><p>${trigger}</p></div></div>
+ ${pairs(profile)}
+ <h3 class="subhead">Business overview</h3>
+ <p>Alderwick imports green coffee from growers in Cordavia and Montierra. It stores the beans at its Port Briar warehouse and sells them to domestic coffee roasters.</p>
+ <h3 class="subhead">Beneficial owners</h3>
+ ${owners.map(([n,p,d])=>`<div class="owner"><div class="initials">${n.split(' ').map(w=>w[0]).join('')}</div><div><b>${n}</b> · ${p}<p>${d}</p></div></div>`).join('')}
+ <h3 class="subhead">Expected account activity</h3>
+ <p class="secondary">From the April 2026 review of business checking •• 4618</p>
+ ${lines(expectations)}
+ <div class="panel-foot"><button class="outline" data-do="tab" data-id="1">${i('transfer')}Review transactions</button></div>`
+}
+export const matching=f=>{
+ const rows=tx.filter(t=>(f.month==='all'||t.date.startsWith(f.month))&&(f.type==='all'||f.type==='in'&&t.amount>0||f.type==='out'&&t.amount<0||t.rail===f.type)&&[t.id,t.name,t.memo,t.rail,String(Math.abs(t.amount)),money(t.amount),date(t)].join(' ').toLowerCase().includes(f.q.trim().toLowerCase()))
+ return f.order==='date'?rows:f.order==='recent'?rows.reverse():rows.sort((x,y)=>Math.abs(y.amount)-Math.abs(x.amount))
+}
+const option=(value,label,target)=>`<option value="${value}" ${target===value?'selected':''}>${label}</option>`
+const filter=(name,label,values,f)=>`<select aria-label="${label}" name="${name}" class="filter">${values.map(([v,l])=>option(v,l,f[name])).join('')}</select>`
+export function txHTML(s,f){
+ return `${heading(s,'Transactions','T')}<p class="secondary">Business checking •• 4618 &nbsp;·&nbsp; Jul 1 – Sep 30, 2026 &nbsp;·&nbsp; USD</p>
+ <div class="filterbar">
+ <label class="searchbox">${i('search',17)}<input name="q" class="filter" type="search" aria-label="Search transactions" placeholder="Search transactions" value="${esc(f.q)}"></label>
+ ${filter('month','Month',[['all','All months'],['07','July'],['08','August'],['09','September']],f)}
+ ${filter('type','Activity type',[['all','All activity'],['in','Incoming'],['out','Outgoing'],['ACH','ACH'],['Wire','Wires']],f)}
+ </div>
+ <div id="txResults">${results(s,f)}</div>
+ <div class="panel-foot"><button class="outline" data-do="tab" data-id="2">${i('news')}Review adverse media</button></div>`
+}
+export function results(s,f){
+ const rows=matching(f)
+ const sum=dir=>rows.reduce((v,t)=>v+(Math.sign(t.amount)===dir?t.amount:0),0)
+ return `<div class="totals" aria-live="polite"><div>Incoming<b>${money(sum(1))}</b></div><div>Outgoing<b>${money(sum(-1))}</b></div><div>Records<b>${rows.length} of ${tx.length}</b></div></div>
+ <div class="sortbar">${filter('order','Sort by',[['date','Oldest first'],['recent','Newest first'],['amount','Largest first']],f)}<button class="quiet" data-do="clear">Clear filters</button></div>
+ ${rows.length?`<div class="tableheader ledger"><span>Date</span><span>Counterparty / Memo</span><span>Type</span><span>Amount</span></div>
+ ${rows.map(t=>`<button class="ledger record" data-do="inspect" data-id="${t.id}"><span>${date(t)}</span><span>${flagged(s,t.id)?i('flag',15,'filled'):''}${t.name}<small>${t.memo}</small></span><span>${t.rail}</span><b class="${t.amount>0?'credit':''}">${t.amount>0?'+':'−'}${money(t.amount)}</b>${i('right',16)}</button>`).join('')}`:'<p class="empty">No transactions match these filters.</p>'}`
+}
+export function mediaHTML(s){
+ return `${heading(s,'Adverse media','M')}
+ <p class="secondary">These two fictional articles surfaced during screening. Compare the identifiers and check what each source actually establishes.</p>
+ ${media.map(m=>`<article class="story">
+ <span class="kicker">${m.id} &nbsp; / &nbsp; ${m.tag}</span>
+ <h3>${m.title}</h3>
+ <p class="secondary">${m.source} &nbsp;·&nbsp; ${m.date}</p>
+ <p>${m.text[0]}</p>
+ <div class="actions"><button class="outline compact" data-do="inspect" data-id="${m.id}">${i('news',17)}Read article</button>${flagButton(s,m.id)}</div>
+ </article>`).join('')}
+ <div class="panel-foot"><button class="outline" data-do="tab" data-id="3">${i('files')}Review documents</button></div>`
+}
+export const docRow=(s,d)=>`<button data-do="inspect" data-id="${d.id}" class="doc">
+ <span class="paper-icon">${i(d.kind?'file':'mail',21)}</span>
+ <span><span class="fine">${d.id} &nbsp;·&nbsp; ${d.kind||'Response'} &nbsp;·&nbsp; ${d.date}</span><strong>${d.kind?d.title:d.org} ${flagged(s,d.id)?i('flag',15,'filled'):''}</strong></span>${i('right',18)}</button>`
+export function docsHTML(s){
+ return `${heading(s,'Documents','D')}<p class="secondary">Open a fictional record to inspect its source and supporting details.</p>
+ <div class="doclist">${docs.map(d=>docRow(s,d)).join('')}</div>
+ <h3 class="subhead">Information requests (${s.asked.length})</h3>
+ ${s.asked.length?`<div class="doclist">${s.asked.map(id=>docRow(s,entry(id))).join('')}</div>`:'<p class="secondary">Responses to your requests will appear here.</p>'}
+ ${s.final?'':'<button class="outline spacer" data-do="requests">'+i('mail')+'Request information</button>'}`
+}
+export const renderers=[profileHTML,txHTML,mediaHTML,docsHTML]
+export function detail(item){
+ if(item.rail) return `<div class="amount ${item.amount>0?'credit':''}">${item.amount>0?'+':'−'}${money(item.amount)}</div>
+ ${lines([['Posted',date(item)+', 2026'],['Account','Business checking •• 4618'],['Activity',(item.amount>0?'Incoming ':'Outgoing ')+item.rail], [item.amount>0?'From':'To',item.name],['Location',item.location],['Memo',item.memo],['Record ID',item.id]])}`
+ if(item.tag) return `<article class="press"><span class="kicker">${item.source} &nbsp;·&nbsp; ${item.date}</span><h3>${item.title}</h3>${item.text.map(p=>`<p>${p}</p>`).join('')}<div class="hint">${item.note}</div></article>`
+ return `${item.ask?`<div class="ask"><b>Requested from ${item.to}</b><p>${item.ask}</p></div>`:''}
+ <article class="paper"><div class="kicker">${item.id} &nbsp; / &nbsp; ${item.date}</div><h3>${item.org}</h3><b>${item.ref}</b>${lines(item.rows)}<p>${item.text}</p><div class="signature">${item.source}</div></article>`
+}

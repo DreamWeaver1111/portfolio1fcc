@@ -1,0 +1,244 @@
+import {key, disclaimer, sections, requests, ratings} from './case.js'
+import {esc, renderers, results, detail, source, entry, allItems, flagButton, emptyFilter} from './evidence.js'
+import {icon as i} from './icons.js'
+import {recap, debrief, reviewText} from './debrief.js'
+
+const $=(q,root=document)=>root.querySelector(q)
+const $$=(q,root=document)=>[...root.querySelectorAll(q)]
+const modal=$('#modal')
+const fresh=()=>({tab:0,seen:[0],flags:[],asked:[],notes:'',rating:null,why:'',next:'',final:false})
+let s=fresh(), filters=emptyFilter(), saved=false
+try{const stored=JSON.parse(localStorage.getItem(key));if(stored&&stored.seen&&sections[stored.tab])s=stored}catch{}
+const storageLabel=()=>saved?'Saved on this device':'Session only · storage unavailable'
+function save(){
+ try { localStorage.setItem(key,JSON.stringify(s));saved=true }catch{saved=false}
+ $$('.saveStatus').forEach(e=>e.textContent=storageLabel())
+}
+let noticeTimer
+function notify(text){
+ const message=$('#notice')
+ message.textContent=text
+ message.classList.add('show')
+ clearTimeout(noticeTimer)
+ noticeTimer=setTimeout(()=>message.classList.remove('show'),2600)
+}
+const btn=(action,label,icon,cls='outline',id='')=>`<button type="button" class="${cls}" data-do="${action}" data-id="${id}">${icon?i(icon,18):''}${label}</button>`
+const primary=()=>s.final?btn('review','View sample analysis','book','primary'):btn('recommend','Make recommendation','clipboard','primary')
+function workContents(){
+ const flags=s.flags.length
+ return `<div class="progress-block">
+ <div class="progress-text"><span>Evidence viewed</span><b>${s.seen.length} of 4</b></div>
+ <div class="segments">${sections.map(([name],idx)=>`<span title="${name}" class="${s.seen.includes(idx)?'on':''}"></span>`).join('')}</div>
+ </div>
+ <div class="tool-row">
+ <button class="tool-label" data-do="${flags?'flags':s.final?'flags':'flag'}">${i('flag',19,'red')}Red flags <span class="count">${flags}</span></button>
+ ${s.final?btn('flags','View',null,'mini'):btn('flag','Add','plus','mini')}
+ </div>
+ ${flags?`<div class="flag-list">${s.flags.slice(0,2).map((f,j)=>`<button data-do="edit" data-id="${j}"><span>${esc(f.text)}</span>${i(s.final?'right':'pencil',15)}</button>`).join('')}${flags>2?btn('flags','View all '+flags+' flags',null,'quiet'):''}</div>`:''}
+ <div class="tool-row"><button class="tool-label" data-do="requests">${i('mail')}Info requests <span class="count">${s.asked.length}</span></button>
+ ${s.final||s.asked.length===requests.length?btn('requests','View',null,'mini'):btn('requests','New','plus','mini')}
+ </div>
+ ${s.asked.length?btn('requests',s.asked.length+' response'+(s.asked.length===1?'':'s')+' received','done','response-link'):''}
+ <div class="notes-area"><label><span class="tool-label">${i('pencil',18)}Case notes</span>
+ <textarea name="notes" rows="4" maxlength="6000" placeholder="Record observations, questions, or connections…" ${s.final?'readonly':''}>${esc(s.notes)}</textarea></label></div>
+ ${primary()}
+ <div class="save">${i(saved?'cloud':'info',16)}<span class="saveStatus">${storageLabel()}</span></div>`
+}
+function paintWorkspace(){
+ $('#side').innerHTML=`<div class="panel workspace"><h2>${i('notebook',24)}Analyst workspace</h2>${workContents()}</div>`
+ $('#dock').innerHTML=`${btn('workspace','Workspace','notebook','outline')}${s.final?btn('review','Analysis','book','primary'):btn('recommend','Recommend','clipboard','primary')}`
+ $('#progress').textContent=s.final?'Submitted':'In progress'
+}
+function paintSection(){
+ $('#section').setAttribute('aria-labelledby','tab'+s.tab)
+ $('#section').innerHTML=renderers[s.tab](s,filters)
+}
+function paint(){
+ $('#tabs').innerHTML=sections.map(([name,icon,short],j)=>`<button data-do="tab" data-id="${j}" id="tab${j}" role="tab" aria-selected="${s.tab===j}" aria-controls="section" tabindex="${j===s.tab?0:-1}" aria-label="${name}">${i(icon,19)}<span class="long">${name}</span><span class="short">${short}</span></button>`).join('')
+ paintSection()
+ paintWorkspace()
+}
+function changeTab(idx){
+ s.tab=idx
+ if(!s.seen.includes(idx))s.seen.push(idx)
+ save()
+ paint()
+ $('#tab'+idx).focus({preventScroll:true})
+ if($('#tabs').getBoundingClientRect().top<0) $('#evidence').scrollIntoView({block:'start'})
+}
+$('#tabs').addEventListener('keydown',e=>{
+ const idx={ArrowRight:(s.tab+1)%4,ArrowLeft:(s.tab+3)%4,Home:0,End:3}[e.key]
+ if(idx!==undefined){e.preventDefault();changeTab(idx)}
+})
+
+let stack=[],opener=null
+const current=()=>stack.at(-1)
+const shut=(label='Close')=>btn('back',label,null,'outline')
+function show(name,id='',data={}){
+ if(!stack.length)opener=document.activeElement
+ else {current().scroll=$('.dialog-body',modal)?.scrollTop||0; current().focus=$$('button,input,textarea,select,summary',modal).indexOf(document.activeElement)}
+ stack.push({name,id,...data})
+ renderModal()
+}
+function closeAll(){
+ stack=[]
+ modal.close()
+ document.body.classList.remove('dialog-open')
+ modal.innerHTML=''
+ if(opener?.isConnected)opener.focus({preventScroll:true})
+ else $('#tab'+s.tab)?.focus({preventScroll:true})
+}
+function back(){
+ if(stack.length<=1)return closeAll()
+ stack.pop()
+ renderModal()
+}
+function dialogView(title,content,actions='',wide=false){
+ const frame=current()
+ modal.className=wide?'wide':''
+ modal.innerHTML=`<div class="dialog-inner">
+ <div class="dialog-head"><h2 id="modalTitle" tabindex="-1">${title}</h2><button type="button" class="icon-button" data-do="back" aria-label="Close">${i('close',23)}</button></div>
+ <div class="dialog-body">${content}</div>
+ ${actions?`<div class="dialog-foot">${['edit','flag','recommend'].includes(frame.name)?'<p class="validation" role="alert"></p>':''}<div class="dialog-actions">${actions}</div></div>`:''}</div>`
+ document.body.classList.add('dialog-open')
+ if(!modal.open)modal.showModal()
+ const prev=$$('button,input,textarea,select,summary',modal)[frame.focus]
+ ;(prev||$('#modalTitle')).focus({preventScroll:true})
+ $('.dialog-body',modal).scrollTop=frame.scroll||0
+}
+function guide(){
+ dialogView('Case guide',`<p class="kicker">Enhanced due diligence · Case 001</p>
+ <p>It’s October 15, 2026. You’re reviewing Alderwick’s business account. Decide whether its Moderate risk rating still fits and what to do next.</p>
+ <ol class="steps">
+ <li><b>Review the evidence.</b> Compare the expected activity with the ledger. Open individual transactions, read both articles and inspect the supporting records. The progress bar counts sections opened.</li>
+ <li><b>Build your case.</b> Use “Flag evidence” to link a concern to a record. Keep explanations, mitigating facts and uncertainties in Case notes.</li>
+ <li><b>Request information.</b> Open Info requests in the analyst workspace. Choose a question to receive an immediate simulated response. Revisit it in Documents.</li>
+ <li><b>Make a recommendation.</b> Select a rating or defer, explain your reasoning and submit to see a sample analysis. The exercise rewards judgment and has no score.</li>
+ </ol>
+ <div class="hint">Work stays in this browser. Nothing is sent to a customer or reviewer. Restart clears this case on this device. Use fictional information only.</div>
+ <p class="fine">${disclaimer}</p>`,btn('back','Return to case',null,'primary'))
+}
+function renderModal(){
+ const frame=current()
+ const {name,id}=frame
+ switch(name){
+ case 'guide': return guide()
+ case 'workspace':return dialogView('Analyst workspace',`<div class="workspace mobile-work">${workContents()}</div>`)
+ case 'reset':return dialogView('Restart this case?',`<p>This clears the notes, red flags, requests and recommendation for Alderwick on this device. You’ll start with the original evidence.</p>`,shut('Cancel')+btn('confirm-reset','Restart case','restart','danger'))
+ case 'inspect':{
+  const x=entry(id)
+  const title=x.rail?'Transaction '+id:x.tag?'Media finding '+id:x.ask?'Response '+id:x.title
+  const isNew=x.ask&&!s.asked.includes(id)
+  return dialogView(title,(isNew?'<p class="hint">This response was available but you did not request it before submitting.</p>':'')+detail(x),
+   shut(stack.length>1?'Back':'Done')+flagButton(s,id),!!(x.tag||x.rows))
+ }
+ case 'flags':return dialogView('Red flags',s.flags.length?s.flags.map((f,k)=>`<button class="saved-flag" data-do="edit" data-id="${k}"><span><b>${source(f.id)}</b><span class="literal">${esc(f.text)}</span></span>${i(s.final?'right':'pencil',18)}</button>`).join(''):'<p>No red flags recorded.</p>',shut('Done')+(s.final?'':btn('flag','Add red flag','plus','primary')))
+ case 'edit':
+ case 'flag':{
+  const edit=name==='edit'
+  const original=edit?s.flags[+id]:null
+  const link=frame.link??original?.id??(id||'PTMD'[s.tab])
+  const ids=['P','T','M','D',...allItems.filter(x=>!x.ask||s.asked.includes(x.id)).map(x=>x.id)]
+  if(s.final&&original)return dialogView('Red flag',`<b>${source(link)}</b><p class="literal">${esc(original.text)}</p>`,shut('Done'))
+  return dialogView(edit?'Edit red flag':'Add red flag',`<label class="field">Evidence source<select name="link">${ids.map(code=>`<option value="${code}" ${code===link?'selected':''}>${source(code)}</option>`).join('')}</select></label>
+   <label class="field">What concerns you?<textarea name="flagText" maxlength="1400" rows="5" placeholder="Describe what you found and why it matters…">${esc(frame.text??original?.text??'')}</textarea></label>
+   `,(edit?btn('remove','Delete','remove','warn'):'')+shut('Cancel')+btn('store-flag','Save flag','flag','primary'))
+ }
+ case 'remove':return dialogView('Delete red flag?',`<p class="literal">${esc(s.flags[+id].text)}</p>`,shut('Cancel')+btn('confirm-remove','Delete flag','remove','danger',id))
+ case 'requests':return dialogView('Information requests',`<p class="secondary">${s.final?'Review the responses in your submitted file.':'Choose what to verify. Each simulated request returns a response immediately and adds it to Documents.'}</p>
+ ${requests.filter(x=>!s.final||s.asked.includes(x.id)).map(x=>`<div class="request"><span class="kicker">${x.to}</span><h3>${x.title}</h3><p>${x.ask}</p>
+ ${s.asked.includes(x.id)?btn('inspect','Read response','done','outline compact received',x.id):btn('ask','Request information','mail','outline compact',x.id)}</div>`).join('')||'<p>No information requested.</p>'}`,shut('Done'),true)
+ case 'recommend':return recommendation()
+ case 'review':return dialogView('Recommendation review',debrief(s),btn('download','Save review','download','outline')+btn('back','Return to case',null,'primary'),true)
+ }
+}
+function recommendation(){
+ const pending=[]
+ if(s.seen.length<4)pending.push('Unopened sections include '+sections.filter((_,j)=>!s.seen.includes(j)).map(x=>x[0]).join(', ')+'.')
+ if(!s.asked.length)pending.push('You haven’t requested additional information.')
+ if(!s.flags.length)pending.push('No red flags recorded.')
+ dialogView('Risk recommendation',`<p class="secondary">Alderwick Coffee Co. &nbsp;·&nbsp; Current rating <b>Moderate</b></p>
+ ${pending.length?`<div class="hint">${pending.join(' ')} You can return to the evidence before submitting.</div>`:''}
+ ${recap(s)}
+ <fieldset><legend>What risk rating do you recommend?</legend>
+ ${ratings.map(([label,desc],j)=>`<label class="radio"><input type="radio" name="rating" value="${j}" ${s.rating===j?'checked':''}><span><b>${label}</b>${desc}</span></label>`).join('')}</fieldset>
+ <label class="field">Your rationale<textarea name="why" rows="4" maxlength="5000" placeholder="Cite the evidence, weigh possible explanations and describe what remains uncertain.">${esc(s.why)}</textarea></label>
+ <label class="field">Next steps (optional)<textarea name="next" rows="2" maxlength="2000" placeholder="What would you verify or monitor, and when?">${esc(s.next)}</textarea></label>
+ <p class="fine">Submitting locks this attempt and reveals the sample analysis. You can review your work or restart afterward.</p>
+ `,shut('Back to case')+btn('submit','Submit recommendation','clipboard','primary'),true)
+}
+function error(message,input){
+ $('.validation',modal).textContent=message
+ $(input,modal).focus()
+}
+function commitFlag(){
+ const text=$('[name=flagText]',modal).value.trim()
+ if(!text)return error('Describe the concern before saving.','[name=flagText]')
+ const flag={text,id:$('[name=link]',modal).value}
+ if(current().name==='edit')s.flags[+current().id]=flag
+ else s.flags.push(flag)
+ save();paint();back()
+ if(!stack.length)notify('Red flag saved')
+}
+function submit(){
+ if(s.rating===null)return error('Choose a risk rating or defer the decision.','[name=rating]')
+ if(!s.why.trim())return error('Explain how the evidence supports your decision.','[name=why]')
+ s.final=true;save();paint();stack=[{name:'review'}];renderModal()
+}
+function download(){
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([reviewText(s)],{type:'text/plain;charset=utf-8'}))
+ a.download='AML-with-Sarah-Alderwick-review.txt'
+ modal.append(a);a.click();a.remove()
+ setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+document.addEventListener('input',e=>{
+ const t=e.target, n=t.name
+ if(t.classList.contains('filter')){
+  filters[n]=t.value
+  $('#txResults').innerHTML=results(s,filters)
+  if(n==='order')$('[name=order]').focus({preventScroll:true})
+  return
+ }
+ if(s.final)return
+ if(n==='notes'||n==='why'||n==='next'||n==='rating'){
+  s[n]=n==='rating'?Number(t.value):t.value
+  if(n==='notes')$$('[name=notes]').forEach(el=>{if(el!==t)el.value=s.notes})
+  save()
+ }
+ if(n==='flagText')current().text=t.value
+ if(n==='link')current().link=t.value
+ if($('.validation',modal))$('.validation',modal).textContent=''
+})
+document.addEventListener('click',e=>{
+ const el=e.target.closest('button[data-do]')
+ if(!el)return
+ const {do:action,id=''}=el.dataset
+ switch(action){
+ case 'tab':return changeTab(+id)
+ case 'back':return back()
+ case 'clear':filters=emptyFilter();paintSection();return $('.searchbox input').focus({preventScroll:true})
+ case 'confirm-reset':s=fresh();filters=emptyFilter();save();closeAll();paint();window.scrollTo(0,0);notify('Case restarted');return
+ case 'store-flag':return commitFlag()
+ case 'remove':return show('remove',current().id)
+ case 'confirm-remove':
+  s.flags.splice(+id,1);save();paint();stack.pop();if(current()?.name==='edit')back()
+  if(!stack.length)notify('Red flag deleted')
+  return
+ case 'ask':
+  if(!s.asked.includes(id)){s.asked.push(id);save();paint()}
+  return show('inspect',id)
+ case 'submit':return submit()
+ case 'download':return download()
+ case 'flag':
+  if(id&&s.flags.some(f=>f.id===id))return show('flags')
+  return show('flag',id)
+ default:return show(action,id)
+ }
+})
+modal.addEventListener('cancel',e=>{e.preventDefault();back()})
+modal.addEventListener('click',e=>{if(e.target===modal)back()})
+$$('[data-icon]').forEach(span=>span.outerHTML=i(span.dataset.icon,span.closest('nav')?18:17))
+$('#disclaimer').textContent=disclaimer
+save()
+paint()
