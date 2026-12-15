@@ -1,7 +1,7 @@
 import {key, disclaimer, sections, requests, ratings} from './case.js'
 import {esc, renderers, results, detail, source, entry, allItems, flagButton, emptyFilter} from './evidence.js?v=4'
 import {icon as i} from './icons.js'
-import {recap, debrief, reviewText, aiNotice, independence} from './debrief.js?v=4'
+import {recap, debrief, reviewText, independence} from './debrief.js?v=5'
 
 const $=(q,root=document)=>root.querySelector(q)
 const $$=(q,root=document)=>[...root.querySelectorAll(q)]
@@ -135,7 +135,7 @@ function guide(){
  <li><b>Make a recommendation.</b> Select a rating or defer, explain your reasoning and submit to see the Sample Investigator Analysis. The exercise has no score.</li>
  </ol>
  <div class="hint">Work stays in this browser. Nothing is sent to a customer or reviewer. Restart clears this case on this device. Use fictional information only.</div>
- <p class="fine">${aiNotice}</p><p class="fine">${disclaimer} ${independence}</p>
+ <p class="fine">${disclaimer} ${independence}</p>
  <p class="case-links"><a href="terms.html" target="_blank" rel="noopener noreferrer">Terms of Use</a><a href="terms.html#privacy" target="_blank" rel="noopener noreferrer">Lab privacy</a><a target="_blank" rel="noopener noreferrer" href="/privacy.html">Site privacy policy</a><a target="_blank" rel="noopener noreferrer" href="/accessibility.html">Accessibility</a></p>`,btn('back','Return to case',null,'primary'))
 }
 function renderModal(){
@@ -184,7 +184,7 @@ function recommendation(){
  ${ratings.map(([label,desc],j)=>`<label class="radio"><input type="radio" name="rating" value="${j}" ${s.rating===j?'checked':''}><span><b>${label}</b>${desc}</span></label>`).join('')}</fieldset>
  <label class="field">Your rationale<textarea name="why" rows="4" maxlength="5000" placeholder="Cite the evidence, weigh possible explanations and describe what remains uncertain.">${esc(s.why)}</textarea></label>
  <label class="field">Next steps (optional)<textarea name="next" rows="2" maxlength="2000" placeholder="What would you verify or monitor, and when?">${esc(s.next)}</textarea></label>
- <p class="fine">Submitting locks this attempt and reveals an AI-generated example. You can review your work or restart afterward.</p>
+ <p class="fine">Submitting locks this attempt and reveals a sample analysis. You can review your work or restart afterward.</p>
  `,shut('Back to case')+btn('submit','Submit recommendation','clipboard','primary'),true)
 }
 function clearError(){

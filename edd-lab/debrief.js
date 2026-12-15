@@ -3,7 +3,7 @@ import {ratings,comparison,disclaimer} from './case.js'
 import {esc,entry,source} from './evidence.js?v=4'
 import {icon as i} from './icons.js'
 
-export const aiNotice = 'AI generated the fictional case and sample analysis. They may contain errors. Check the records and current guidance. This exercise provides no legal, regulatory or professional advice.'
+export const aiNotice = 'AI helped create the fictional scenario and sample analysis. They may contain errors. Check the records and current guidance. This exercise provides no legal, regulatory or professional advice.'
 const sampleLabel = 'Sample Investigator Analysis'
 
 const sample = [
@@ -24,7 +24,7 @@ export function debrief(s){
  <p class="literal">${esc(s.why)}</p>${s.next.trim()?`<h4>Your next steps</h4><p class="literal">${esc(s.next)}</p>`:''}${recap(s)}</div>
  <div class="sample">
  <span class="kicker">${sampleLabel}</span><h3>Raise to High pending verification</h3>
- <p>This AI-generated example uses all four responses. It may contain errors. Other recommendations can be reasonable. Which facts led you to the same conclusion or a different one?</p>
+ <p>This example uses all four simulated responses. It may contain errors. Other recommendations can be reasonable. Which facts led you to the same conclusion or a different one?</p>
  <div class="hint"><b>Compare your judgment</b><p>${comparison[s.rating]}</p></div>
  ${sample.map(([heading,body,refs])=>`<h4>${heading}</h4><p>${body}</p>${tags(s,refs)}`).join('')}
  <div class="hint transfer"><b>Try a change in the facts</b><p>Suppose Fernlock sends a verified, signed agreement covering both payments tomorrow. What concern remains, and how would you adjust monitoring?</p>
@@ -40,7 +40,7 @@ export const reviewText=s=>[
  'YOUR RED FLAGS',s.flags.map(f=>source(f.id)+'\n'+f.text).join('\n\n')||'None',
  'INFORMATION REQUESTS',s.asked.map(id=>source(id)+'\n'+entry(id).text).join('\n\n')||'None',
  'CASE NOTES',s.notes.trim()||'None',
- sampleLabel+'   /   High pending verification','One possible AI-generated assessment using all four responses. There is no single correct answer.',
+ sampleLabel+'   /   High pending verification','One possible assessment using all four simulated responses. There is no single correct answer.',
  comparison[s.rating],...sample.map(([h,p,refs])=>h+'\n'+p+(refs.length?'\nEvidence  ·  '+refs.join(', '):''))
 ].filter(Boolean).join('\n\n')
 
