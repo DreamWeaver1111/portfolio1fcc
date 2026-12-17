@@ -50,7 +50,7 @@ export const tx = [
 ].map(([date,name,rail,amount,memo],i)=>({date,name,rail,amount,memo,id:'T'+String(i+1).padStart(2,'0'),location:name===d?'Sierra Nola, Cordavia':name===e?'Orovale, Montierra':name===r?'Westmere, domestic':'Domestic'}))
 export const media = [
  {id:'M1',source:'Westmere Trade Ledger', date:'Sep 28, 2026',tag:'Counterparty',name:'Rillstone Finance LLC', title:'Wholesaler challenges invoices financed by Rillstone',
- text:['A Westmere wholesaler has filed a civil complaint against Rillstone Finance LLC, alleging the lender advanced funds against duplicate produce invoices. The complaint identifies the Westmere company by its registration number, RF-2846.','Rillstone denies the allegations and says the invoices covered separate shipments. The court has yet to rule. Neither Alderwick nor Fernlock is named in the complaint.'],
+ text:['A Westmere wholesaler has filed a civil complaint against Rillstone Finance LLC, alleging the lender advanced funds against duplicate produce invoices. The complaint identifies Rillstone Finance LLC as the company registered under RF-2846.','Rillstone denies the allegations and says the invoices covered separate shipments. The court has yet to rule. Neither Alderwick nor Fernlock is named in the complaint.'],
  note:'Regional trade newspaper. The report describes a complaint. The underlying invoices and court file are unavailable in this exercise.'},
  {id:'M2',source:'Linden Reach Gazette',date:'Feb 12, 2026',tag:'Owner name',name:'Mira Bellwyn',title:'Former property manager sentenced in rent diversion case',
  text:['Mira Bellwyn, 58, of Linden Reach, was sentenced on Tuesday after pleading guilty to diverting tenant payments while managing apartments for Glenwick Row Rentals.','Bellwyn held the position from 2015 to 2024. The company said it had recovered part of the missing rent.'],
@@ -75,17 +75,17 @@ export const docs = [
 ]
 export const requests = [
  {id:'R1',to:'Fernlock Roasters',title:'Confirm the payer’s authority',ask:'Which invoices did Fernlock authorize Rillstone to pay? Request the signed instructions.',
- date:'Oct 8, 2026',org:'Buyer confirmation',ref:'Callback and signed instruction',rows:[['Contact route','Treasury contact from the existing buyer file'],['Authorized payer','Rillstone Finance LLC, Westmere'],['Invoice referenced','AW-419 only'],['Authorized amount','$48,000.00']],
- text:'Fernlock’s controller confirmed the financing arrangement and sent a signed direction for AW-419. She could not locate an instruction for AW-426 and will check with the finance director. She did not dispute the second order.',source:'Independent callback · One signed payment direction received'},
+ date:'Oct 8, 2026',org:'Buyer confirmation',ref:'Callback and signed instruction',rows:[['Contact route','Authorized relationship team confirmed via the treasury contact in the existing buyer file'],['Authorized payer','Rillstone Finance LLC, Westmere'],['Invoice referenced','AW-419 only'],['Authorized amount','$48,000.00']],
+ text:'Fernlock’s controller confirmed the financing arrangement and sent a signed direction for AW-419. She could not locate an instruction for AW-426 and will check with the finance director. She did not dispute the second order.',source:'Simulated authorized relationship-team callback · One signed payment direction received'},
  {id:'R2',to:'Mastgrove Freight',title:'Verify delivery of both orders',ask:'Obtain carrier records for the two extra September sales and compare the quantities and destination.',
  date:'Oct 9, 2026',org:'Delivery confirmations',ref:'Carrier dispatch register',rows:[['Recipient','Fernlock Roasters, Bay 4, Mallow Pier'],['FL-288 / AW-419','300 bags delivered Sep 8, 2026'],['FL-305 / AW-426','480 bags delivered Sep 21, 2026'],['Receiving clerk','Elian Torwick, Fernlock Roasters']],
- text:'The carrier supplied signed receipts for both deliveries to the same warehouse. The carrier’s records do not identify the party responsible for payment.',source:'Direct from carrier · Signed receipts on file'},
+ text:'The carrier supplied signed receipts for both deliveries to the same warehouse. The carrier’s records do not identify the party responsible for payment.',source:'Carrier receipts obtained through the authorized relationship team'},
  {id:'R3',to:'Registry research desk',title:'Check Rillstone’s identity',ask:'Match the wire originator against the business registry and the details in the press report.',
  date:'Oct 12, 2026',org:'Business registry extract',ref:'Registry record RF-2846',rows:[['Registered name','Rillstone Finance LLC'],['Principal office','8 Hallow Quay, Westmere'],['Business activity','Purchase order and invoice financing'],['Status','Active since 2018']],
  text:'The originator name and full address on both underlying wire messages match this registry entry. The entity number is RF-2846. No court disposition was found in the case search as of October 12.',source:'Registry desk · Wire messages and registry cross-check'},
  {id:'R4',to:'Alderwick Coffee Co.',title:'Clarify future account activity',ask:'Request the seasonal sales forecast and any agreement covering further third-party payments.',
  date:'Oct 13, 2026',org:'Customer follow-up',ref:'Response from Theo Veylan',rows:[['Projected monthly receipts','$180,000–$220,000 through December'],['Forecast basis','Additional Fernlock orders'],['Third-party payments','One more advance possible in November']],
- text:'Theo expects to return to normal volumes in January. He provided a sales forecast but no signed financing agreement. He says the line belongs to Fernlock and that payment instructions came by phone.',source:'Customer statement · Forecast has not been independently verified'}
+ text:'Theo expects to return to normal volumes in January. He provided a sales forecast but no signed financing agreement. He says the line belongs to Fernlock and that payment instructions came by phone.',source:'Customer statement via relationship team · Forecast has not been independently verified'}
 ]
 export const ratings = [
  ['Low','Lower the rating based on the evidence.'],
