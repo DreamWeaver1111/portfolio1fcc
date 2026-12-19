@@ -1,4 +1,4 @@
-import {profile, trigger, owners, expectations, tx, media, docs, requests} from './case.js?v=8'
+import {profile, trigger, owners, expectations, tx, media, docs, requests} from './case.js?v=9'
 import {icon as i} from './icons.js'
 
 export const esc = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")

@@ -1,7 +1,7 @@
-import {key, disclaimer, sections, requests, ratings} from './case.js?v=8'
-import {esc, renderers, results, detail, source, entry, allItems, flagButton, emptyFilter} from './evidence.js?v=8'
+import {key, disclaimer, sections, requests, ratings} from './case.js?v=9'
+import {esc, renderers, results, detail, source, entry, allItems, flagButton, emptyFilter} from './evidence.js?v=9'
 import {icon as i} from './icons.js'
-import {recap, debrief, reviewText, independence} from './debrief.js?v=8'
+import {recap, debrief, reviewText, independence} from './debrief.js?v=9'
 
 const $=(q,root=document)=>root.querySelector(q)
 const $$=(q,root=document)=>[...root.querySelectorAll(q)]
@@ -132,7 +132,7 @@ function guide(){
  <li><b>Review the evidence.</b> Compare the expected activity with the ledger. Open individual transactions, read both articles and inspect the supporting records. The progress bar counts sections opened.</li>
  <li><b>Build your case.</b> Use “Flag evidence” to link a concern to a record. Keep explanations, mitigating facts and uncertainties in Case notes.</li>
  <li><b>Identify information gaps.</b> Before revealing suggested requests, record what needs verification and why. Under the institution’s procedures, customer and counterparty requests go through the authorized relationship team; registry research uses the approved research desk. Select the appropriate information requests and review the responses in Documents. Some responses leave gaps open.</li>
- <li><b>Make a recommendation.</b> Under the case-specific risk rating criteria, Moderate may remain appropriate when documented mitigating evidence and a short follow-up window can manage the risk. High may be appropriate when a material unresolved departure from expected activity, with possible recurrence or other relevant risk factors, warrants closer oversight. You recommend a rating; authorized staff decide. Separately, assess whether the activity warrants escalation for further investigation and SAR consideration. Relationship disposition is outside the scope of this review. Missing documents alone do not require High. Select a rating or defer, explain your reasoning and submit to see the Sample Investigator Analysis. Compare the evidence and reasoning behind your recommendation with the sample; agreement on the rating is not required.</li>
+ <li><b>Make a recommendation.</b> Under the case-specific risk rating criteria, Moderate may remain appropriate when documented mitigating evidence and a short follow-up window can manage the risk. High may be appropriate when a material unresolved departure from expected activity, with possible recurrence or other relevant risk factors, warrants closer oversight. You recommend a rating; authorized staff decide. Missing documents alone do not require High. Select a rating or defer, explain your reasoning and submit to see the Sample Investigator Analysis. Compare the evidence and reasoning behind your recommendation with the sample; agreement on the rating is not required.</li>
  </ol>
  <div class="hint">Work stays in this browser. Nothing is sent to a customer or reviewer. Restart clears this case on this device. Use fictional information only.</div>
  <p class="fine">${disclaimer} ${independence}</p>
@@ -181,13 +181,13 @@ function recommendation(){
  if(s.seen.length<4)pending.push('Unopened sections include '+sections.filter((_,j)=>!s.seen.includes(j)).map(x=>x[0]).join(', ')+'.')
  if(!s.asked.length)pending.push('You haven’t requested additional information.')
  if(!s.flags.length)pending.push('No red flags recorded.')
- dialogView('Risk recommendation',`<p class="secondary">Alderwick Coffee Co. &nbsp;·&nbsp; Current rating <b>Moderate</b></p><p class="fine">Case-specific risk rating criteria: Moderate may be supported by mitigation and a short follow-up window; High may be justified by a material unresolved departure and potential recurrence or other relevant risk factors requiring closer oversight. You recommend a risk rating; authorized staff decide. Assess any escalation for further investigation or SAR consideration separately. Relationship disposition is outside the scope of this review.</p>
+ dialogView('Risk recommendation',`<p class="secondary">Alderwick Coffee Co. &nbsp;·&nbsp; Current rating <b>Moderate</b></p><p class="fine">Case-specific risk rating criteria: Moderate may be supported by mitigation and a short follow-up window; High may be justified by a material unresolved departure and potential recurrence or other relevant risk factors requiring closer oversight. You recommend a risk rating; authorized staff decide.</p>
  ${pending.length?`<div class="hint">${pending.join(' ')} You can return to the evidence before submitting.</div>`:''}
  ${recap(s)}
  <fieldset><legend>What risk rating do you recommend?</legend>
  ${ratings.map(([label,desc],j)=>`<label class="radio"><input type="radio" name="rating" value="${j}" ${s.rating===j?'checked':''}><span><b>${label}</b>${desc}</span></label>`).join('')}</fieldset>
  <label class="field">Your rationale<textarea name="why" rows="4" maxlength="5000" placeholder="Cite the evidence, weigh possible explanations and describe what remains uncertain.">${esc(s.why)}</textarea></label>
- <label class="field">Next steps (optional)<textarea name="next" rows="2" maxlength="2000" placeholder="What would you verify or monitor, and when? Does the activity warrant escalation for SAR consideration, and why?">${esc(s.next)}</textarea></label>
+ <label class="field">Next steps (optional)<textarea name="next" rows="2" maxlength="2000" placeholder="What would you verify or monitor, and when?">${esc(s.next)}</textarea></label>
  <p class="fine">Submitting finalizes your recommendation and opens the comparative analysis. You can review your work or restart afterward.</p>
  `,shut('Back to case')+btn('submit','Submit recommendation','clipboard','primary'),true)
 }
