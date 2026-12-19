@@ -1,7 +1,7 @@
-import {key, disclaimer, sections, requests, ratings} from './case.js?v=6'
-import {esc, renderers, results, detail, source, entry, allItems, flagButton, emptyFilter} from './evidence.js?v=6'
+import {key, disclaimer, sections, requests, ratings} from './case.js?v=7'
+import {esc, renderers, results, detail, source, entry, allItems, flagButton, emptyFilter} from './evidence.js?v=7'
 import {icon as i} from './icons.js'
-import {recap, debrief, reviewText, independence} from './debrief.js?v=6'
+import {recap, debrief, reviewText, independence} from './debrief.js?v=7'
 
 const $=(q,root=document)=>root.querySelector(q)
 const $$=(q,root=document)=>[...root.querySelectorAll(q)]
@@ -127,12 +127,12 @@ function dialogView(title,content,actions='',wide=false){
 }
 function guide(){
  dialogView('Case guide',`<p class="kicker">Enhanced due diligence · Case 001</p>
- <p>It’s October 15, 2026. You’re reviewing Alderwick’s business account. Decide whether its Moderate risk rating still fits and what to do next.</p>
+ <p>The review opens October 15, 2026. You’re reviewing Alderwick’s business account. Follow-up records are dated when received. Decide whether its Moderate risk rating still fits and what to do next based on the information available.</p>
  <ol class="steps">
  <li><b>Review the evidence.</b> Compare the expected activity with the ledger. Open individual transactions, read both articles and inspect the supporting records. The progress bar counts sections opened.</li>
  <li><b>Build your case.</b> Use “Flag evidence” to link a concern to a record. Keep explanations, mitigating facts and uncertainties in Case notes.</li>
- <li><b>Identify information gaps.</b> Before revealing suggested requests, record what needs verification and why. In this fictional bank, customer and counterparty requests go through the authorized relationship team; registry research uses the approved research desk. Choose a simulated request and review its response in Documents. Some responses leave gaps open.</li>
- <li><b>Make a recommendation.</b> In this fictional bank, Moderate may remain appropriate when documented mitigating evidence and a short follow-up window can manage the risk. High may be appropriate when a material unresolved departure from expected activity, with possible recurrence or other relevant risk factors, warrants closer oversight. You recommend a rating; authorized staff decide. Missing documents alone do not require High. Select a rating or defer, explain your reasoning and submit to see the Sample Investigator Analysis. The exercise has no score.</li>
+ <li><b>Identify information gaps.</b> Before revealing suggested requests, record what needs verification and why. Under the institution’s procedures, customer and counterparty requests go through the authorized relationship team; registry research uses the approved research desk. Select the appropriate information requests and review the responses in Documents. Some responses leave gaps open.</li>
+ <li><b>Make a recommendation.</b> Under the case-specific risk rating criteria, Moderate may remain appropriate when documented mitigating evidence and a short follow-up window can manage the risk. High may be appropriate when a material unresolved departure from expected activity, with possible recurrence or other relevant risk factors, warrants closer oversight. You recommend a rating; authorized staff decide. Missing documents alone do not require High. Select a rating or defer, explain your reasoning and submit to see the Sample Investigator Analysis. Compare the evidence and reasoning behind your recommendation with the sample; agreement on the rating is not required.</li>
  </ol>
  <div class="hint">Work stays in this browser. Nothing is sent to a customer or reviewer. Restart clears this case on this device. Use fictional information only.</div>
  <p class="fine">${disclaimer} ${independence}</p>
@@ -149,7 +149,7 @@ function renderModal(){
   const x=entry(id)
   const title=x.rail?'Transaction '+id:x.tag?'Media finding '+id:x.ask?'Response '+id:x.title
   const isNew=x.ask&&!s.asked.includes(id)
-  return dialogView(title,(isNew?'<p class="hint">This response was available but you did not request it before submitting.</p>':'')+detail(x),
+  return dialogView(title,(isNew?'<p class="hint">This information was not obtained before your recommendation was submitted.</p>':'')+detail(x),
    shut(stack.length>1?'Back':'Done')+flagButton(s,id),!!(x.tag||x.rows))
  }
  case 'flags':return dialogView('Red flags',s.flags.length?s.flags.map((f,k)=>`<button class="saved-flag" data-do="edit" data-id="${k}"><span><b>${source(f.id)}</b><span class="literal">${esc(f.text)}</span></span>${i(s.final?'right':'pencil',18)}</button>`).join(''):'<p>No red flags recorded.</p>',shut('Done')+(s.final?'':btn('flag','Add red flag','plus','primary')))
@@ -168,10 +168,10 @@ function renderModal(){
  case 'requests':
  if(!s.final&&!s.asked.length&&!s.requestOptions)return dialogView('Identify information gaps',`<p>Before viewing the suggested requests, identify what remains unverified. What would you ask for, through which authorized channel, and why? What would you do if the information were unavailable?</p>
  <label class="field">Case notes (optional)<textarea name="notes" rows="5" maxlength="6000" placeholder="Record your own questions and evidence gaps…">${esc(s.notes)}</textarea></label>
- <p class="fine">Your notes are saved in this browser. In this fictional bank, requests to customers and counterparties are routed through the authorized relationship team; registry research uses the approved research desk.</p>`,shut('Back')+btn('reveal-requests','Reveal suggested requests','right','primary'),true)
- return dialogView('Information requests',`<p class="secondary">${s.final?'Review the responses in your submitted file.':'Recommend what to verify through the authorized channel shown. Each simulated response is available immediately in Documents; some leave important questions unresolved.'}</p>
+ <p class="fine">Your notes are saved in this browser. Requests to customers and counterparties are routed through the authorized relationship team; registry research uses the approved research desk.</p>`,shut('Back')+btn('reveal-requests','Review available information requests','right','primary'),true)
+ return dialogView('Information requests',`<p class="secondary">${s.final?'Review the responses in your submitted file.':'Recommend what to verify through the authorized channel shown. Responses to information requests are recorded in Documents; some leave important questions unresolved.'}</p>
  ${requests.filter(x=>!s.final||s.asked.includes(x.id)).map(x=>`<div class="request"><span class="kicker">${x.id==='R3'?'Approved research desk':'Authorized relationship team'} · ${x.to}</span><h3>${x.title}</h3><p>${x.ask}</p>
- ${s.asked.includes(x.id)?btn('inspect','Read response','done','outline compact received',x.id):btn('ask','View simulated response','mail','outline compact',x.id)}</div>`).join('')||'<p>No information requested.</p>'}`,shut('Done'),true)
+ ${s.asked.includes(x.id)?btn('inspect','Read response','done','outline compact received',x.id):btn('ask','Request information','mail','outline compact',x.id)}</div>`).join('')||'<p>No information requested.</p>'}`,shut('Done'),true)
  case 'recommend':return recommendation()
  case 'review':return dialogView('Recommendation review',debrief(s),btn('download','Save review','download','outline')+btn('back','Return to case',null,'primary'),true)
  }
@@ -181,14 +181,14 @@ function recommendation(){
  if(s.seen.length<4)pending.push('Unopened sections include '+sections.filter((_,j)=>!s.seen.includes(j)).map(x=>x[0]).join(', ')+'.')
  if(!s.asked.length)pending.push('You haven’t requested additional information.')
  if(!s.flags.length)pending.push('No red flags recorded.')
- dialogView('Risk recommendation',`<p class="secondary">Alderwick Coffee Co. &nbsp;·&nbsp; Current rating <b>Moderate</b></p><p class="fine">Fictional rating criteria: Moderate may be supported by mitigation and a short follow-up window; High may be justified by a material unresolved departure and potential recurrence or other relevant risk factors requiring closer oversight. You recommend; authorized staff decide.</p>
+ dialogView('Risk recommendation',`<p class="secondary">Alderwick Coffee Co. &nbsp;·&nbsp; Current rating <b>Moderate</b></p><p class="fine">Case-specific risk rating criteria: Moderate may be supported by mitigation and a short follow-up window; High may be justified by a material unresolved departure and potential recurrence or other relevant risk factors requiring closer oversight. You recommend; authorized staff decide.</p>
  ${pending.length?`<div class="hint">${pending.join(' ')} You can return to the evidence before submitting.</div>`:''}
  ${recap(s)}
  <fieldset><legend>What risk rating do you recommend?</legend>
  ${ratings.map(([label,desc],j)=>`<label class="radio"><input type="radio" name="rating" value="${j}" ${s.rating===j?'checked':''}><span><b>${label}</b>${desc}</span></label>`).join('')}</fieldset>
  <label class="field">Your rationale<textarea name="why" rows="4" maxlength="5000" placeholder="Cite the evidence, weigh possible explanations and describe what remains uncertain.">${esc(s.why)}</textarea></label>
  <label class="field">Next steps (optional)<textarea name="next" rows="2" maxlength="2000" placeholder="What would you verify or monitor, and when?">${esc(s.next)}</textarea></label>
- <p class="fine">Submitting locks this attempt and reveals a sample analysis. You can review your work or restart afterward.</p>
+ <p class="fine">Submitting finalizes your recommendation and opens the comparative analysis. You can review your work or restart afterward.</p>
  `,shut('Back to case')+btn('submit','Submit recommendation','clipboard','primary'),true)
 }
 function clearError(){
