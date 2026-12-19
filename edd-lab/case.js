@@ -1,10 +1,10 @@
 // Case 001 — fictional records only. Amounts are signed USD, never inferred from display strings.
-export const key = 'aml-sarah.alderwick.v1'
+export const key = 'aml-sarah.alderwick.v2'
 export const disclaimer = "This is an independent educational exercise. The people, organizations, and transactions in the case are fictional. Follow your institution's procedures for live cases."
 export const sections = [
  ['Profile','building','Profile'],['Transactions','transfer','Activity'],['Adverse media','news','Media'],['Documents','files','Documents']
 ]
-export const trigger = 'Two incoming wires from a new payer pushed September deposits above the expected range. Assess whether the current risk rating still fits.'
+export const trigger = 'September receipts exceeded the expected range. Assess whether the current risk rating still fits.'
 export const profile = [
  ['Legal name','Alderwick Coffee Co., LLC'],['Customer since','April 17, 2019'],
  ['Business type','Limited liability company'],['Current risk rating','Moderate'],
@@ -47,7 +47,7 @@ export const tx = [
  ['09-22',r,'Wire',78000,'AW-426 / Fernlock'],
  ['09-23',d,'Wire',-71500,'Crop lot SG-82'],
  ['09-30',g,'ACH',-25700,'September wages']
-].map(([date,name,rail,amount,memo],i)=>({date,name,rail,amount,memo,id:'T'+String(i+1).padStart(2,'0'),location:name===d?'Sierra Nola, Cordavia':name===e?'Orovale, Montierra':name===r?'Westmere, domestic':'Domestic'}))
+].map(([date,name,rail,amount,memo],i)=>({date,name,rail,amount,memo,id:'T'+String(i+1).padStart(2,'0'),originator:name===r?'8 Hallow Quay, Westmere':'',location:name===d?'Sierra Nola, Cordavia':name===e?'Orovale, Montierra':name===r?'Westmere, domestic':'Domestic'}))
 export const media = [
  {id:'M1',source:'Westmere Trade Ledger', date:'Sep 28, 2026',tag:'Counterparty',name:'Rillstone Finance LLC', title:'Wholesaler challenges invoices financed by Rillstone',
  text:['A Westmere wholesaler has filed a civil complaint against Rillstone Finance LLC, alleging the lender advanced funds against duplicate produce invoices. The complaint identifies Rillstone Finance LLC as the company registered under RF-2846.','Rillstone denies the allegations and says the invoices covered separate shipments. The court has yet to rule. Neither Alderwick nor Fernlock is named in the complaint.'],
@@ -71,31 +71,36 @@ export const docs = [
  text:'October inventory order. Ship to Alderwick Warehouse, Port Briar. Payment requested to the grower account used for SG-71 and SG-76.',source:'Customer-supplied copy · Received Oct 2'},
  {id:'D5',kind:'Correspondence',date:'Oct 2, 2026',title:'Explanation of September wires',org:'Alderwick Coffee Co., LLC',ref:'Email from Mira Bellwyn',
  rows:[['From','mira@alderwick.example'],['To','Relationship team'],['Subject','Fernlock payments']],
- text:'Fernlock was stocking up for a new wholesale contract. They told us Rillstone would pay two extra invoices under a seasonal financing line. The $35,200 was their regular order. We shipped all three orders to the same warehouse. I’ve attached the two invoices you asked for and the Solvena purchase for our October stock.',source:'Customer statement · No financing agreement attached'}
+ text:'Fernlock was stocking up for a new wholesale contract. They told us Rillstone would pay two extra invoices under a seasonal financing line. The $35,200 was their regular order. We shipped all three orders to the same warehouse. The two sales invoices and the Solvena purchase for our October stock are already in the customer records.',source:'Customer statement · Existing records provided Oct 2'}
 ]
 export const requests = [
- {id:'R1',to:'Fernlock Roasters',title:'Confirm the payer’s authority',ask:'Which invoices did Fernlock authorize Rillstone to pay? Request the signed instructions.',
- date:'Oct 16, 2026',org:'Buyer confirmation',ref:'Callback and signed instruction',rows:[['Contact route','Authorized relationship team confirmed via the treasury contact in the existing buyer file'],['Authorized payer','Rillstone Finance LLC, Westmere'],['Invoice referenced','AW-419 only'],['Authorized amount','$48,000.00']],
- text:'Fernlock’s controller confirmed the financing arrangement and sent a signed direction for AW-419. She could not locate an instruction for AW-426 and will check with the finance director. She did not dispute the second order.',source:'Confirmation obtained through the relationship team · One signed payment direction received'},
- {id:'R2',to:'Mastgrove Freight',title:'Verify delivery of both orders',ask:'Obtain carrier records for the two extra September sales and compare the quantities and destination.',
- date:'Oct 19, 2026',org:'Delivery confirmations',ref:'Carrier dispatch register',rows:[['Recipient','Fernlock Roasters, Bay 4, Mallow Pier'],['FL-288 / AW-419','300 bags delivered Sep 8, 2026'],['FL-305 / AW-426','480 bags delivered Sep 21, 2026'],['Receiving clerk','Elian Torwick, Fernlock Roasters']],
- text:'The carrier supplied signed receipts for both deliveries to the same warehouse. The carrier’s records do not identify the party responsible for payment.',source:'Carrier receipts obtained through the authorized relationship team'},
+ {id:'R1',to:'Alderwick’s banker',title:'Clarify the third-party payments',ask:'Ask the banker what is known about the payer arrangement and why the wires came from Rillstone rather than Fernlock.',
+ date:'Oct 16, 2026',org:'Banker clarification',ref:'Internal banker response and existing file note',rows:[['Source','Banker relaying customer explanation; existing customer file'],['Payer named in file','Rillstone Finance LLC, Westmere'],['Written direction on file','AW-419 only'],['Amount referenced','$48,000.00']],
+ text:'The banker reports that Alderwick described a seasonal financing arrangement belonging to Fernlock. An October 2 customer-supplied payment direction already in the file names Rillstone for AW-419. Alderwick says the AW-426 instruction was verbal. The banker has no independent confirmation from Fernlock.',source:'Banker’s account of customer explanation · Existing customer-supplied direction, not independently authenticated'},
+ {id:'R2',to:'Internal customer file',title:'Review existing delivery records',ask:'Search the existing customer file for delivery records for the two extra September sales; compare quantities and destination.',
+ date:'Oct 19, 2026',org:'Delivery records on file',ref:'Customer-supplied dispatch receipts received Oct 2',rows:[['Recipient','Fernlock Roasters, Bay 4, Mallow Pier'],['FL-288 / AW-419','300 bags delivered Sep 8, 2026'],['FL-305 / AW-426','480 bags delivered Sep 21, 2026'],['Receiving clerk','Elian Torwick, Fernlock Roasters']],
+ text:'Two signed delivery receipts already on file show both deliveries to the same warehouse. They do not identify the party responsible for payment. The analyst has no direct confirmation from the carrier.',source:'Internal file search · Customer-supplied receipts attributed to carrier; not independently authenticated'},
  {id:'R3',to:'Registry research desk',title:'Check Rillstone’s identity',ask:'Match the wire originator against the business registry and the details in the press report.',
- date:'Oct 20, 2026',org:'Business registry extract',ref:'Registry record RF-2846',rows:[['Registered name','Rillstone Finance LLC'],['Principal office','8 Hallow Quay, Westmere'],['Business activity','Purchase order and invoice financing'],['Status','Active since 2018']],
+ date:'Oct 20, 2026',org:'Business registry extract',ref:'Registry record RF-2846',rows:[['Registered name','Rillstone Finance LLC'],['Principal office','8 Hallow Quay, Westmere'],['Business activity','Purchase order and invoice financing'],['Status','Active'],['Formed','2018']],
  text:'The originator name and full address on both underlying wire messages match this registry entry. The entity number is RF-2846. No court disposition was found in the case search as of October 20.',source:'Registry desk · Wire messages and registry cross-check'},
- {id:'R4',to:'Alderwick Coffee Co.',title:'Clarify future account activity',ask:'Request the seasonal sales forecast and any agreement covering further third-party payments.',
- date:'Oct 21, 2026',org:'Customer follow-up',ref:'Response from Theo Veylan',rows:[['Projected monthly receipts','$180,000–$220,000 through December'],['Forecast basis','Additional Fernlock orders'],['Third-party payments','One more advance possible in November']],
- text:'Theo expects to return to normal volumes in January. He provided a sales forecast but no signed financing agreement. He says the line belongs to Fernlock and that payment instructions came by phone.',source:'Customer statement via relationship team · Forecast has not been independently verified'}
+ {id:'R4',to:'Alderwick’s banker',title:'Clarify future account activity',ask:'Ask the banker what the customer expects for future receipts and further third-party payments.',
+ date:'Oct 21, 2026',org:'Banker follow-up',ref:'Banker relays Theo Veylan’s explanation',rows:[['Projected monthly receipts','$180,000–$220,000 through December'],['Forecast basis','Additional Fernlock orders'],['Third-party payments','One more advance possible in November']],
+ text:'The banker relays Theo’s expectation of a return to normal volumes in January. Theo says Fernlock arranged the financing and instructions came by phone. The banker has no independent support for the forecast or the possible November advance.',source:'Banker relaying customer explanation · Forecast not independently verified'}
 ]
 export const ratings = [
- ['Low','Lower the rating based on the evidence.'],
- ['Moderate','Keep the current rating and set follow-up actions.'],
- ['High','Raise the rating and propose enhanced oversight.'],
- ['Defer','Keep the existing rating provisionally while you seek more evidence.']
+ ['Low','Lower the rating.'],
+ ['Moderate','Keep the current rating.'],
+ ['High','Raise the rating.'],
+ ['Defer','Recommend no final rating yet; retain the current rating pending a dated follow-up.']
 ]
 export const comparison = [
- 'A lower rating needs a strong explanation for why the unverified $78,000 and any repeat advances pose less risk than the activity at the April review. What independent record would support that change?',
- 'Keeping Moderate can be defensible if you give substantial weight to the deliveries and known buyer. Set a short deadline to verify AW-426 and explain what would prompt a higher rating.',
- 'Your recommendation aligns with the sample investigator’s recommendation. Check whether your reasoning would still hold if the civil complaint disappeared. Which gap matters most and when would you reconsider?',
- 'Deferring can be defensible if you specify who will confirm the second payment, a deadline and how you would handle another advance in the meantime.'
+ 'What evidence supports a lower risk rating than at the April review? Weigh the changed payer, the concentration of receipts, corroboration and remaining uncertainty.',
+ 'Explain why the mitigating evidence supports retaining Moderate despite changed receipts and possible recurrence. What would prompt a reassessment?',
+ 'Explain why the combined risk factors warrant High despite the mitigating records. What would support a later reduction?',
+ 'Identify the unresolved information that prevents a recommendation, the responsible person and date, and how you would manage risk meanwhile.'
+]
+export const findingKinds = [
+ ['red','Red flags','Red flag','flag'],
+ ['mitigant','Mitigating factors','Mitigating factor','done'],
+ ['gap','Open questions','Open question','info']
 ]

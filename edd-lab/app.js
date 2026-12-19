@@ -1,7 +1,7 @@
-import {key, disclaimer, sections, requests, ratings} from './case.js?v=9'
-import {esc, renderers, results, detail, source, entry, allItems, flagButton, emptyFilter} from './evidence.js?v=9'
+import {key, disclaimer, sections, requests, ratings, findingKinds} from './case.js?v=10'
+import {esc, renderers, results, detail, source, entry, allItems, flagButton, emptyFilter} from './evidence.js?v=10'
 import {icon as i} from './icons.js'
-import {recap, debrief, reviewText, independence} from './debrief.js?v=9'
+import {recap, debrief, reviewText, independence} from './debrief.js?v=10'
 
 const $=(q,root=document)=>root.querySelector(q)
 const $$=(q,root=document)=>[...root.querySelectorAll(q)]
@@ -32,18 +32,24 @@ function notify(text){
  noticeTimer=setTimeout(()=>message.classList.remove('show'),2600)
 }
 const btn=(action,label,icon,cls='outline',id='')=>`<button type="button" class="${cls}"${cls==='mini'?' aria-label="'+label+(action==='requests'?' information request'+(label==='View'?'s':''):' red flag'+(label==='View'?'s':''))+'"':''} data-do="${action}" data-id="${id}">${icon?i(icon,18):''}${label}</button>`
+const kindOf=f=>f.kind||'red'
+const kindInfo=k=>findingKinds.find(x=>x[0]===k)||findingKinds[0]
+const findingRows=k=>s.flags.map((f,j)=>({f,j})).filter(({f})=>kindOf(f)===k)
+function findingBlock([kind,label,single,icon]){
+ const rows=findingRows(kind)
+ return `<div class="tool-row">
+ <button class="tool-label" data-do="flags" data-id="${kind}">${i(icon,19,kind==='red'?'red':'')}${label} <span class="count">${rows.length}</span></button>
+ <button class="mini" data-do="${s.final?'flags':'new-finding'}" data-id="${kind}" aria-label="${s.final?'View '+label:'Add '+single.toLowerCase()}">${i(s.final?'right':'plus',16)}${s.final?'View':'Add'}</button>
+ </div>
+ ${rows.length?`<div class="flag-list finding-${kind}">${rows.slice(0,2).map(({f,j})=>`<button data-do="edit" data-id="${j}"><span>${esc(f.text)}</span>${i(s.final?'right':'pencil',15)}</button>`).join('')}${rows.length>2?btn('flags','View all '+rows.length,null,'quiet',kind):''}</div>`:''}`
+}
 const primary=()=>s.final?btn('review','View sample analysis','book','primary'):btn('recommend','Make recommendation','clipboard','primary')
 function workContents(){
- const flags=s.flags.length
  return `<div class="progress-block">
- <div class="progress-text"><span>Evidence viewed</span><b>${s.seen.length} of 4</b></div>
+ <div class="progress-text"><span>Sections opened</span><b>${s.seen.length} of 4</b></div>
  <div class="segments">${sections.map(([name],idx)=>`<span title="${name}" class="${s.seen.includes(idx)?'on':''}"></span>`).join('')}</div>
  </div>
- <div class="tool-row">
- <button class="tool-label" data-do="${flags?'flags':s.final?'flags':'flag'}">${i('flag',19,'red')}Red flags <span class="count">${flags}</span></button>
- ${s.final?btn('flags','View',null,'mini'):btn('flag','Add','plus','mini')}
- </div>
- ${flags?`<div class="flag-list">${s.flags.slice(0,2).map((f,j)=>`<button data-do="edit" data-id="${j}"><span>${esc(f.text)}</span>${i(s.final?'right':'pencil',15)}</button>`).join('')}${flags>2?btn('flags','View all '+flags+' flags',null,'quiet'):''}</div>`:''}
+ ${findingKinds.map(findingBlock).join('')}
  <div class="tool-row"><button class="tool-label" data-do="requests">${i('mail')}Info requests <span class="count">${s.asked.length}</span></button>
  ${s.final||s.asked.length===requests.length?btn('requests','View',null,'mini'):btn('requests','New','plus','mini')}
  </div>
@@ -130,9 +136,9 @@ function guide(){
  <p>The review opens October 15, 2026. You’re reviewing Alderwick’s business account. Follow-up records are dated when received. Decide whether its Moderate risk rating still fits and what to do next based on the information available.</p>
  <ol class="steps">
  <li><b>Review the evidence.</b> Compare the expected activity with the ledger. Open individual transactions, read both articles and inspect the supporting records. The progress bar counts sections opened.</li>
- <li><b>Build your case.</b> Use “Flag evidence” to link a concern to a record. Keep explanations, mitigating facts and uncertainties in Case notes.</li>
- <li><b>Identify information gaps.</b> Before revealing suggested requests, record what needs verification and why. Under the institution’s procedures, customer and counterparty requests go through the authorized relationship team; registry research uses the approved research desk. Select the appropriate information requests and review the responses in Documents. Some responses leave gaps open.</li>
- <li><b>Make a recommendation.</b> Under the case-specific risk rating criteria, Moderate may remain appropriate when documented mitigating evidence and a short follow-up window can manage the risk. High may be appropriate when a material unresolved departure from expected activity, with possible recurrence or other relevant risk factors, warrants closer oversight. You recommend a rating; authorized staff decide. Missing documents alone do not require High. Select a rating or defer, explain your reasoning and submit to see the Sample Investigator Analysis. Compare the evidence and reasoning behind your recommendation with the sample; agreement on the rating is not required.</li>
+ <li><b>Build your case.</b> Use “Add finding” to link an observation to a record. Record red flags, mitigating factors and open questions in their respective lists; use Case notes for broader reasoning.</li>
+ <li><b>Identify information gaps.</b> Before revealing suggested requests, record what needs verification and why. Use existing customer files, approved research and banker-mediated clarification. Do not contact customers or counterparties directly or require new documents. Select the appropriate information requests and review the responses in Documents. Some responses leave gaps open.</li>
+ <li><b>Make a recommendation.</b> Use the case-specific rating criteria in the recommendation form; weigh supporting and contradictory evidence. You recommend a rating; authorized staff decide. Missing documents alone do not require High. Select a rating or defer, explain your reasoning and submit to see the Sample Investigator Analysis. Compare the evidence and reasoning behind your recommendation with the sample; agreement on the rating is not required.</li>
  </ol>
  <div class="hint">Work stays in this browser. Nothing is sent to a customer or reviewer. Restart clears this case on this device. Use fictional information only.</div>
  <p class="fine">${disclaimer} ${independence}</p>
@@ -144,7 +150,7 @@ function renderModal(){
  switch(name){
  case 'guide': return guide()
  case 'workspace':return dialogView('Analyst workspace',`<div class="workspace mobile-work">${workContents()}</div>`)
- case 'reset':return dialogView('Restart this case?',`<p>This clears the notes, red flags, requests and recommendation for Alderwick on this device. You’ll start with the original evidence.</p>`,shut('Cancel')+btn('confirm-reset','Restart case','restart','danger'))
+ case 'reset':return dialogView('Restart this case?',`<p>This clears the notes, findings, requests and recommendation for Alderwick on this device. You’ll start with the original evidence.</p>`,shut('Cancel')+btn('confirm-reset','Restart case','restart','danger'))
  case 'inspect':{
   const x=entry(id)
   const title=x.rail?'Transaction '+id:x.tag?'Media finding '+id:x.ask?'Response '+id:x.title
@@ -152,36 +158,43 @@ function renderModal(){
   return dialogView(title,(isNew?'<p class="hint">This information was not obtained before your recommendation was submitted.</p>':'')+detail(x),
    shut(stack.length>1?'Back':'Done')+flagButton(s,id),!!(x.tag||x.rows))
  }
- case 'flags':return dialogView('Red flags',s.flags.length?s.flags.map((f,k)=>`<button class="saved-flag" data-do="edit" data-id="${k}"><span><b>${source(f.id)}</b><span class="literal">${esc(f.text)}</span></span>${i(s.final?'right':'pencil',18)}</button>`).join(''):'<p>No red flags recorded.</p>',shut('Done')+(s.final?'':btn('flag','Add red flag','plus','primary')))
+ case 'flags':{
+  const [kind,label,single]=kindInfo(id)
+  const rows=findingRows(kind)
+  return dialogView(label,rows.length?rows.map(({f,j})=>`<button class="saved-flag" data-do="edit" data-id="${j}"><span><b>${source(f.id)}</b><span class="literal">${esc(f.text)}</span></span>${i(s.final?'right':'pencil',18)}</button>`).join(''):`<p>No ${label.toLowerCase()} recorded.</p>`,shut('Done')+(s.final?'':btn('new-finding','Add '+single.toLowerCase(),'plus','primary',kind)))
+ }
  case 'edit':
  case 'flag':{
   const edit=name==='edit'
   const original=edit?s.flags[+id]:null
   const link=frame.link??original?.id??(id||'PTMD'[s.tab])
+  const kind=frame.kind??(original?kindOf(original):'red')
   const ids=['P','T','M','D',...allItems.filter(x=>!x.ask||s.asked.includes(x.id)).map(x=>x.id)]
-  if(s.final&&original)return dialogView('Red flag',`<b>${source(link)}</b><p class="literal">${esc(original.text)}</p>`,shut('Done'))
-  return dialogView(edit?'Edit red flag':'Add red flag',`<label class="field">Evidence source<select name="link">${ids.map(code=>`<option value="${code}" ${code===link?'selected':''}>${source(code)}</option>`).join('')}</select></label>
-   <label class="field">What concerns you?<textarea name="flagText" maxlength="1400" rows="5" placeholder="Describe what you found and why it matters…">${esc(frame.text??original?.text??'')}</textarea></label>
-   `,(edit?btn('remove','Delete','remove','warn'):'')+shut('Cancel')+btn('store-flag','Save flag','flag','primary'))
+  if(s.final&&original)return dialogView(kindInfo(kind)[2],`<b>${source(link)}</b><p class="literal">${esc(original.text)}</p>`,shut('Done'))
+  return dialogView(edit?'Edit finding':'Add finding',`<label class="field">Finding type<select name="kind">${findingKinds.map(([k,,single])=>`<option value="${k}" ${k===kind?'selected':''}>${single}</option>`).join('')}</select></label>
+  <label class="field">Evidence source<select name="link">${ids.map(code=>`<option value="${code}" ${code===link?'selected':''}>${source(code)}</option>`).join('')}</select></label>
+   <label class="field">Observation and significance<textarea name="flagText" maxlength="1400" rows="5" placeholder="Describe what you found or still need to understand…">${esc(frame.text??original?.text??'')}</textarea></label>
+   `,(edit?btn('remove','Delete','remove','warn'):'')+shut('Cancel')+btn('store-flag','Save finding','check','primary'))
  }
- case 'remove':return dialogView('Delete red flag?',`<p class="literal">${esc(s.flags[+id].text)}</p>`,shut('Cancel')+btn('confirm-remove','Delete flag','remove','danger',id))
+ case 'remove':return dialogView('Delete finding?',`<p class="literal">${esc(s.flags[+id].text)}</p>`,shut('Cancel')+btn('confirm-remove','Delete finding','remove','danger',id))
  case 'requests':
  if(!s.final&&!s.asked.length&&!s.requestOptions)return dialogView('Identify information gaps',`<p>Before viewing the suggested requests, identify what remains unverified. What would you ask for, through which authorized channel, and why? What would you do if the information were unavailable?</p>
  <label class="field">Case notes (optional)<textarea name="notes" rows="5" maxlength="6000" placeholder="Record your own questions and evidence gaps…">${esc(s.notes)}</textarea></label>
- <p class="fine">Your notes are saved in this browser. Requests to customers and counterparties are routed through the authorized relationship team; registry research uses the approved research desk.</p>`,shut('Back')+btn('reveal-requests','Review available information requests','right','primary'),true)
+ <p class="fine">Your notes are saved in this browser. Use existing customer records, approved research or the banker. Direct customer or counterparty outreach and new document demands are outside the scope of this review.</p>`,shut('Back')+btn('reveal-requests','Review available information requests','right','primary'),true)
  return dialogView('Information requests',`<p class="secondary">${s.final?'Review the responses in your submitted file.':'Recommend what to verify through the authorized channel shown. Responses to information requests are recorded in Documents; some leave important questions unresolved.'}</p>
- ${requests.filter(x=>!s.final||s.asked.includes(x.id)).map(x=>`<div class="request"><span class="kicker">${x.id==='R3'?'Approved research desk':'Authorized relationship team'} · ${x.to}</span><h3>${x.title}</h3><p>${x.ask}</p>
+ ${requests.filter(x=>!s.final||s.asked.includes(x.id)).map(x=>`<div class="request"><span class="kicker">${x.id==='R3'?'Approved research desk':x.id==='R2'?'Existing records':'Banker inquiry'} · ${x.to}</span><h3>${x.title}</h3><p>${x.ask}</p>
  ${s.asked.includes(x.id)?btn('inspect','Read response','done','outline compact received',x.id):btn('ask','Request information','mail','outline compact',x.id)}</div>`).join('')||'<p>No information requested.</p>'}`,shut('Done'),true)
  case 'recommend':return recommendation()
- case 'review':return dialogView('Recommendation review',debrief(s),btn('download','Save review','download','outline')+btn('back','Return to case',null,'primary'),true)
+ case 'copy-text':return dialogView('Copy review',`<p>Select and copy the review text.</p><label class="field">Review text<textarea readonly rows="12">${esc(reviewText(s))}</textarea></label>`,shut('Back'),true)
+ case 'review':return dialogView('Recommendation review',debrief(s),btn('download','Save review','download','outline')+btn('copy-review','Copy review',null,'outline')+btn('back','Return to case',null,'primary'),true)
  }
 }
 function recommendation(){
  const pending=[]
  if(s.seen.length<4)pending.push('Unopened sections include '+sections.filter((_,j)=>!s.seen.includes(j)).map(x=>x[0]).join(', ')+'.')
  if(!s.asked.length)pending.push('You haven’t requested additional information.')
- if(!s.flags.length)pending.push('No red flags recorded.')
- dialogView('Risk recommendation',`<p class="secondary">Alderwick Coffee Co. &nbsp;·&nbsp; Current rating <b>Moderate</b></p><p class="fine">Case-specific risk rating criteria: Moderate may be supported by mitigation and a short follow-up window; High may be justified by a material unresolved departure and potential recurrence or other relevant risk factors requiring closer oversight. You recommend a risk rating; authorized staff decide.</p>
+ if(!s.flags.length)pending.push('No findings recorded.')
+ dialogView('Risk recommendation',`<p class="secondary">Alderwick Coffee Co. &nbsp;·&nbsp; Current rating <b>Moderate</b></p><p class="fine">Case-specific criteria: Low indicates comparatively limited risk; Moderate indicates risk manageable through standard oversight; High indicates risk requiring enhanced oversight. Defer if a material gap prevents a supported recommendation. You recommend a risk rating; authorized staff decide.</p>
  ${pending.length?`<div class="hint">${pending.join(' ')} You can return to the evidence before submitting.</div>`:''}
  ${recap(s)}
  <fieldset><legend>What risk rating do you recommend?</legend>
@@ -209,17 +222,23 @@ function error(message,input){
 }
 function commitFlag(){
  const text=$('[name=flagText]',modal).value.trim()
- if(!text)return error('Describe the concern before saving.','[name=flagText]')
- const flag={text,id:$('[name=link]',modal).value}
+ if(!text)return error('Describe the finding before saving.','[name=flagText]')
+ const flag={text,id:$('[name=link]',modal).value,kind:$('[name=kind]',modal).value}
  if(current().name==='edit')s.flags[+current().id]=flag
  else s.flags.push(flag)
  save();paint();back()
- if(!stack.length)notify('Red flag saved')
+ if(!stack.length)notify('Finding saved')
 }
 function submit(){
  if(s.rating===null)return error('Choose a risk rating or defer the decision.','[name=rating]')
  if(!s.why.trim())return error('Explain how the evidence supports your decision.','[name=why]')
  s.final=true;save();paint();stack=[{name:'review'}];renderModal()
+}
+function copyReview(){
+ const content=reviewText(s)
+ if(navigator.clipboard&&window.isSecureContext){
+  navigator.clipboard.writeText(content).then(()=>notify('Review copied')).catch(()=>show('copy-text'))
+ }else show('copy-text')
 }
 function download(){
  const a=document.createElement('a')
@@ -245,6 +264,7 @@ document.addEventListener('input',e=>{
  }
  if(n==='flagText')current().text=t.value
  if(n==='link')current().link=t.value
+ if(n==='kind')current().kind=t.value
  if(t.hasAttribute('aria-invalid')&&t.value.trim())clearError()
 })
 document.addEventListener('click',e=>{
@@ -260,7 +280,7 @@ document.addEventListener('click',e=>{
  case 'remove':return show('remove',current().id)
  case 'confirm-remove':
   s.flags.splice(+id,1);save();paint();stack.pop();if(current()?.name==='edit')back()
-  if(!stack.length)notify('Red flag deleted')
+  if(!stack.length)notify('Finding deleted')
   return
  case 'reveal-requests':s.requestOptions=true;save();return renderModal()
  case 'ask':
@@ -268,9 +288,9 @@ document.addEventListener('click',e=>{
   return show('inspect',id)
  case 'submit':return submit()
  case 'download':return download()
- case 'flag':
-  if(id&&s.flags.some(f=>f.id===id))return show('flags')
-  return show('flag',id)
+ case 'copy-review':return copyReview()
+ case 'new-finding': return show('flag','',{kind:id})
+ case 'flag':return show('flag',id)
  default:return show(action,id)
  }
 })

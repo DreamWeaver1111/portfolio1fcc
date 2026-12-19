@@ -1,4 +1,4 @@
-import {profile, trigger, owners, expectations, tx, media, docs, requests} from './case.js?v=9'
+import {profile, trigger, owners, expectations, tx, media, docs, requests} from './case.js?v=10'
 import {icon as i} from './icons.js'
 
 export const esc = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")
@@ -13,17 +13,17 @@ export const source = id => {
 }
 export const emptyFilter=()=>({month:'all',type:'all',q:'',order:'date'})
 export function flagged(s,id){return s.flags.some(f=>f.id===id)}
-export function flagButton(s,id,label='Add red flag'){
+export function flagButton(s,id,label='Add finding'){
  if(s.final) return ''
  const active=flagged(s,id)
- return `<button class="outline compact flag-btn" data-do="flag" data-id="${id}">${i('flag',16,active?'filled':'')}${active?'Flagged':label}</button>`
+ return `<button class="outline compact flag-btn" data-do="flag" data-id="${id}">${i('flag',16,active?'filled':'')}${active?'Add another finding':label}</button>`
 }
 export const pairs=rows=>`<dl class="pairs">${rows.map(([label,value])=>`<div><dt>${label}</dt><dd>${label==='Current risk rating'?`<span class="rating">${value}</span>`:value}</dd></div>`).join('')}</dl>`
 export const lines=rows=>`<dl class="lines">${rows.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`
-const heading=(s,title,id)=>`<div class="section-head"><h2>${title}</h2>${flagButton(s,id,'Flag evidence')}</div>`
+const heading=(s,title,id)=>`<div class="section-head"><h2>${title}</h2>${flagButton(s,id,'Add finding')}</div>`
 export function profileHTML(s){
  return `${heading(s,'Customer profile','P')}
- <div class="callout"><div>${i('search',21)}</div><div><h3>Reason for review</h3><p>${trigger}</p></div></div>
+ <div class="callout"><div>${i('search',21)}</div><div><h3>Reason for review</h3><p>${trigger}</p><p>Oct 1: activity identified for review. Oct 2: customer explanation and existing account records were logged. Oct 15: EDD review opened.</p></div></div>
  ${pairs(profile)}
  <h3 class="subhead">Business overview</h3>
  <p>Alderwick imports green coffee from growers in Cordavia and Montierra. It stores the beans at its Port Briar warehouse and sells them to domestic coffee roasters.</p>
@@ -41,7 +41,7 @@ export const matching=f=>{
 const option=(value,label,target)=>`<option value="${value}" ${target===value?'selected':''}>${label}</option>`
 const filter=(name,label,values,f)=>`<select aria-label="${label}" name="${name}" class="filter">${values.map(([v,l])=>option(v,l,f[name])).join('')}</select>`
 export function txHTML(s,f){
- return `${heading(s,'Transactions','T')}<p class="secondary">Business checking •• 4618 &nbsp;·&nbsp; Jul 1 – Sep 30, 2026 &nbsp;·&nbsp; USD</p>
+ return `${heading(s,'Transactions','T')}<p class="secondary">Business checking •• 4618 &nbsp;·&nbsp; Jul 1 – Sep 30, 2026 &nbsp;·&nbsp; USD</p><p class="fine">The available ledger ends Sep 30 and does not include running balances or October activity. Record any limitations this creates.</p>
  <div class="filterbar">
  <label class="searchbox">${i('search',17)}<input name="q" class="filter" type="search" aria-label="Search transactions" placeholder="Search transactions" value="${esc(f.q)}"></label>
  ${filter('month','Month',[['all','All months'],['07','July'],['08','August'],['09','September']],f)}
@@ -56,11 +56,11 @@ export function results(s,f){
  return `<div class="totals"><div>Incoming<b>${money(sum(1))}</b></div><div>Outgoing<b>${money(sum(-1))}</b></div><div>Records<b>${rows.length} of ${tx.length}</b></div></div>
  <div class="sortbar">${filter('order','Sort by',[['date','Oldest first'],['recent','Newest first'],['amount','Largest first']],f)}<button class="quiet" data-do="clear">Clear filters</button></div>
  ${rows.length?`<div class="tableheader ledger"><span>Date</span><span>Counterparty / Memo</span><span>Type</span><span>Amount</span></div>
- ${rows.map(t=>`<button class="ledger record" data-do="inspect" data-id="${t.id}"><span>${date(t)}</span><span>${flagged(s,t.id)?i('flag',15,'filled')+'<span class="sr-only"> Flagged </span>':''}${t.name}<small>${t.memo}</small></span><span>${t.rail}</span><b class="${t.amount>0?'credit':''}">${t.amount>0?'+':'−'}${money(t.amount)}</b>${i('right',16)}</button>`).join('')}`:'<p class="empty">No transactions match these filters.</p>'}`
+ ${rows.map(t=>`<button class="ledger record" data-do="inspect" data-id="${t.id}"><span>${date(t)}</span><span>${flagged(s,t.id)?i('flag',15,'filled')+'<span class="sr-only"> Finding recorded </span>':''}${t.name}<small>${t.memo}</small></span><span>${t.rail}</span><b class="${t.amount>0?'credit':''}">${t.amount>0?'+':'−'}${money(t.amount)}</b>${i('right',16)}</button>`).join('')}`:'<p class="empty">No transactions match these filters.</p>'}`
 }
 export function mediaHTML(s){
  return `${heading(s,'Adverse media','M')}
- <p class="secondary">These two articles surfaced during screening. Compare the identifiers and check what each source actually establishes.</p>
+ <p class="secondary">Two articles were returned by screening. Review each hit.</p>
  ${media.map(m=>`<article class="story">
  <span class="kicker">${m.id} &nbsp; / &nbsp; ${m.tag}</span>
  <h3>${m.title}</h3>
@@ -72,7 +72,7 @@ export function mediaHTML(s){
 }
 export const docRow=(s,d)=>`<button data-do="inspect" data-id="${d.id}" class="doc">
  <span class="paper-icon">${i(d.kind?'file':'mail',21)}</span>
- <span><span class="fine">${d.id} &nbsp;·&nbsp; ${d.kind||'Response'} &nbsp;·&nbsp; ${d.date}</span><strong>${d.kind?d.title:d.org} ${flagged(s,d.id)?i('flag',15,'filled')+'<span class="sr-only"> Flagged </span>':''}</strong></span>${i('right',18)}</button>`
+ <span><span class="fine">${d.id} &nbsp;·&nbsp; ${d.kind||'Response'} &nbsp;·&nbsp; ${d.date}</span><strong>${d.kind?d.title:d.org} ${flagged(s,d.id)?i('flag',15,'filled')+'<span class="sr-only"> Finding recorded </span>':''}</strong></span>${i('right',18)}</button>`
 export function docsHTML(s){
  return `${heading(s,'Documents','D')}<p class="secondary">Open a record to inspect its source and supporting details.</p>
  <div class="doclist">${docs.map(d=>docRow(s,d)).join('')}</div>
@@ -83,8 +83,8 @@ export function docsHTML(s){
 export const renderers=[profileHTML,txHTML,mediaHTML,docsHTML]
 export function detail(item){
  if(item.rail) return `<div class="amount ${item.amount>0?'credit':''}">${item.amount>0?'+':'−'}${money(item.amount)}</div>
- ${lines([['Posted',date(item)+', 2026'],['Account','Business checking •• 4618'],['Activity',(item.amount>0?'Incoming ':'Outgoing ')+item.rail], [item.amount>0?'From':'To',item.name],['Location',item.location],['Memo',item.memo],['Record ID',item.id]])}`
- if(item.tag) return `<article class="press"><span class="kicker">${item.source} &nbsp;·&nbsp; ${item.date}</span><h3>${item.title}</h3>${item.text.map(p=>`<p>${p}</p>`).join('')}<div class="hint">${item.note}</div></article>`
+ ${lines([['Posted',date(item)+', 2026'],['Account','Business checking •• 4618'],['Activity',(item.amount>0?'Incoming ':'Outgoing ')+item.rail], [item.amount>0?'From':'To',item.name],['Location',item.location],...(item.originator?[['Originator address',item.originator]]:[]),['Memo',item.memo],['Record ID',item.id]])}`
+ if(item.tag) return `<article class="press"><span class="kicker">${item.source} &nbsp;·&nbsp; ${item.date}</span><h3>${item.title}</h3>${item.text.map(p=>`<p>${p}</p>`).join('')}<div class="hint"><b>Screening note</b><p>${item.note}</p></div></article>`
  return `${item.ask?`<div class="ask"><b>Requested from ${item.to}</b><p>${item.ask}</p></div>`:''}
  <article class="paper"><div class="kicker">${item.id} &nbsp; / &nbsp; ${item.date}</div><h3>${item.org}</h3><b>${item.ref}</b>${lines(item.rows)}<p>${item.text}</p><div class="signature">${item.source}</div></article>`
 }
