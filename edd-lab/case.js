@@ -94,8 +94,8 @@ export const ratings = [
  ['Defer','Keep the existing rating provisionally while you seek more evidence.']
 ]
 export const comparison = [
- 'A lower rating needs a strong explanation for why the unverified $78,000 and any repeat advances pose less risk than the activity at the April review. What independent record would support that change?',
- 'Keeping Moderate can be defensible if you give substantial weight to the deliveries and known buyer. Set a short deadline to verify AW-426 and explain what would prompt a higher rating.',
- 'Your recommendation aligns with the sample investigator’s recommendation. Check whether your reasoning would still hold if the civil complaint disappeared. Which gap matters most and when would you reconsider?',
- 'Deferring can be defensible if you specify who will confirm the second payment, a deadline and how you would handle another advance in the meantime.'
+ 'A lower rating needs a strong explanation for why the unverified $78,000 and any repeat advances pose less risk than the activity at the April review. What independent record would support that change? Separately, evaluate whether escalation is warranted.',
+ 'Keeping Moderate can be defensible if you give substantial weight to the deliveries and known buyer. Set a short deadline to verify AW-426 and explain what would prompt a higher rating. Assess whether the activity warrants escalation regardless of rating.',
+ 'Your recommendation aligns with the sample investigator’s recommendation. Check whether your reasoning would still hold if the civil complaint disappeared. Which gap matters most and when would you reconsider? Explain any escalation separately.',
+ 'Deferring can be defensible if you specify who will confirm the second payment, a deadline and how you would handle another advance in the meantime. Consider whether the activity warrants escalation before the missing evidence arrives.'
 ]
