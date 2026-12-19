@@ -1,6 +1,6 @@
 export const independence = "AML with Sarah is independent. The views expressed are Sarah Slate’s own. They do not represent any current or former employer. References to public sources or named organizations do not imply endorsement."
-import {ratings,comparison,disclaimer} from './case.js?v=6'
-import {esc,entry,source} from './evidence.js?v=6'
+import {ratings,comparison,disclaimer} from './case.js?v=7'
+import {esc,entry,source} from './evidence.js?v=7'
 import {icon as i} from './icons.js'
 
 export const aiNotice = 'AI helped create the fictional scenario and sample analysis. They may contain errors. Check the records and current guidance. This exercise provides no legal, regulatory or professional advice.'
@@ -12,7 +12,7 @@ const sample = [
  ['Separate delivery from authority to pay','Both wires match Fernlock invoices in amount, date and memo. Carrier receipts support delivery of 300 and 480 bags. Fernlock confirmed Rillstone’s authority for the $48,000 payment. The only signed direction covers AW-419. The evidence supports the sale behind AW-426. It still leaves open whether Fernlock authorized Rillstone to pay the $78,000.',['T20','T24','D2','D3','D5','R1','R2']],
  ['Weigh each media hit separately','The registry links the wire originator to RF-2846, the firm named in the civil complaint. The claim concerns invoice financing, which makes it relevant. Rillstone denies it, and there is no finding against Alderwick. I would give little weight to the rent case. The reported age of 58 conflicts with the owner’s birth year of 1984. A shared name alone is weak evidence.',['M1','R3','M2','D1']],
  ['Test the apparent movement of funds','A $71,500 wire followed the $78,000 receipt by one day. Solvena was paid in July and August, and its invoice predates the receipt. The amount and due date match. September’s two supplier wires total $92,300, within the expected range. Timing alone does not establish that Alderwick passed Rillstone’s funds through.',['T04','T12','T21','T24','T25','D4']],
- ['Set a decision point','I would recommend retaining the relationship and temporarily raising the rating to High. The unverified $78,000 represents about 32% of September receipts and is a material departure from the prior profile. Another advance may arrive before authorization is verified. The unresolved payment authority, possible recurrence and relevant but unproven financing allegation together warrant closer oversight under the fictional case criteria. A missing document alone would not justify High. I would ask the authorized relationship team to seek confirmation and the agreement covering AW-426 within ten business days. Review new third-party credits in the interim; if records remain unavailable, document the limitation and reassess or escalate through the fictional bank’s approved process.',['T24','M1','R1','R4']],
+ ['Set a decision point','I would recommend retaining the relationship and temporarily raising the rating to High. The unverified $78,000 represents about 32% of September receipts and is a material departure from the prior profile. Another advance may arrive before authorization is verified. The unresolved payment authority, possible recurrence and relevant but unproven financing allegation together warrant closer oversight under the established risk rating criteria. A missing document alone would not justify High. I would ask the authorized relationship team to seek confirmation and the agreement covering AW-426 within ten business days. Review new third-party credits in the interim; if records remain unavailable, document the limitation and reassess or escalate in accordance with the institution’s established procedures.',['T24','M1','R1','R4']],
  ['What could change the recommendation?','If authorized follow-up confirms the second advance, the agreement covers it, the financing concern is adequately evaluated and future receipts fit a supported activity profile, I would consider Moderate again. If Fernlock denies authorization or inconsistent payments continue, I would escalate the discrepancy for separate investigation. Another analyst could reasonably keep Moderate with a short review window and documented controls. A risk rating alone does not settle any reporting question.',[]]
 ]
 const tags=(s,ids)=>ids.length?`<div class="tags">${ids.map(id=>`<button data-do="inspect" data-id="${id}" aria-label="Read ${source(id)}${id.startsWith('R')&&!s.asked.includes(id)?', not requested':''}" title="${source(id)}">${i('file',14)}${id}${id.startsWith('R')&&!s.asked.includes(id)?' · not requested':''}</button>`).join('')}</div>`:''
@@ -25,23 +25,23 @@ export function debrief(s){
  <p class="literal">${esc(s.why)}</p>${s.next.trim()?`<h4>Your next steps</h4><p class="literal">${esc(s.next)}</p>`:''}${recap(s)}</div>
  <div class="sample">
  <span class="kicker">${sampleLabel}</span><h3>Raise to High pending verification</h3>
- <p>This example uses all four simulated responses. It may contain errors. Other recommendations can be reasonable. Which facts led you to the same conclusion or a different one?</p>
+ <p>This analysis incorporates the responses to all four information requests through October 21, 2026. Other recommendations can be reasonable. Which facts led you to the same conclusion or a different one?</p>
  <div class="hint"><b>Compare your judgment</b><p>${comparison[s.rating]}</p></div>
  ${sample.map(([heading,body,refs])=>`<h4>${heading}</h4><p>${body}</p>${tags(s,refs)}`).join('')}
- <div class="hint transfer"><b>Try a change in the facts</b><p>Suppose Fernlock sends a verified, signed agreement covering both payments tomorrow. What concern remains, and how would you adjust monitoring?</p>
- <details><summary>See one approach</summary><p>${changedFactsAnswer}</p></details></div>
+ <div class="hint transfer"><b>Reassessment scenario</b><p>Suppose Fernlock sends a verified, signed agreement covering both payments on October 22. What concern remains, and how would you adjust monitoring?</p>
+ <details><summary>Review sample reassessment</summary><p>${changedFactsAnswer}</p></details></div>
  </div>
- <p class="fine">${disclaimer} ${independence} This exercise provides no legal, regulatory or professional advice.</p>
+ <p class="fine">${disclaimer} ${independence} ${aiNotice}</p>
  <p class="case-links"><a href="terms.html" target="_blank" rel="noopener noreferrer">Terms of Use</a><a href="terms.html#privacy" target="_blank" rel="noopener noreferrer">Lab privacy</a><a target="_blank" rel="noopener noreferrer" href="/privacy.html">Site privacy policy</a><a target="_blank" rel="noopener noreferrer" href="/accessibility.html">Accessibility</a></p>`
 }
 export const reviewText=s=>[
- 'AML with Sarah | EDD Case Lab','CASE 001   /   Alderwick Coffee Co.   /   October 15, 2026',disclaimer,aiNotice,independence,
+ 'AML with Sarah | EDD Case Lab','CASE 001   /   Alderwick Coffee Co.   /   Review opened October 15, 2026',disclaimer,aiNotice,independence,
  'Terms of Use and privacy\nhttps://www.sarahslate.com/edd-lab/terms.html',
  'YOUR RECOMMENDATION   /   '+ratings[s.rating][0],s.why,s.next.trim()?'Next steps\n'+s.next:'',
  'YOUR RED FLAGS',s.flags.map(f=>source(f.id)+'\n'+f.text).join('\n\n')||'None',
  'INFORMATION REQUESTS',s.asked.map(id=>source(id)+'\n'+entry(id).text).join('\n\n')||'None',
  'CASE NOTES',s.notes.trim()||'None',
- sampleLabel+'   /   High pending verification','One possible assessment using all four simulated responses. There is no single correct answer.',
- comparison[s.rating],...sample.map(([h,p,refs])=>h+'\n'+p+(refs.length?'\nEvidence  ·  '+refs.join(', '):'')), 'Try a change in the facts\nSuppose Fernlock sends a verified, signed agreement covering both payments tomorrow. What concern remains, and how would you adjust monitoring?\n'+changedFactsAnswer
+ sampleLabel+'   /   High pending verification','One possible assessment based on the complete available evidence through October 21, 2026. There is no single correct answer.',
+ comparison[s.rating],...sample.map(([h,p,refs])=>h+'\n'+p+(refs.length?'\nEvidence  ·  '+refs.join(', '):'')), 'Reassessment scenario\nSuppose Fernlock sends a verified, signed agreement covering both payments on October 22. What concern remains, and how would you adjust monitoring?\n'+changedFactsAnswer
 ].filter(Boolean).join('\n\n')
 
