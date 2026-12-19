@@ -1,4 +1,4 @@
-import {profile, trigger, owners, expectations, tx, media, docs, requests} from './case.js?v=6'
+import {profile, trigger, owners, expectations, tx, media, docs, requests} from './case.js?v=7'
 import {icon as i} from './icons.js'
 
 export const esc = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")
@@ -60,7 +60,7 @@ export function results(s,f){
 }
 export function mediaHTML(s){
  return `${heading(s,'Adverse media','M')}
- <p class="secondary">These two fictional articles surfaced during screening. Compare the identifiers and check what each source actually establishes.</p>
+ <p class="secondary">These two articles surfaced during screening. Compare the identifiers and check what each source actually establishes.</p>
  ${media.map(m=>`<article class="story">
  <span class="kicker">${m.id} &nbsp; / &nbsp; ${m.tag}</span>
  <h3>${m.title}</h3>
@@ -74,7 +74,7 @@ export const docRow=(s,d)=>`<button data-do="inspect" data-id="${d.id}" class="d
  <span class="paper-icon">${i(d.kind?'file':'mail',21)}</span>
  <span><span class="fine">${d.id} &nbsp;·&nbsp; ${d.kind||'Response'} &nbsp;·&nbsp; ${d.date}</span><strong>${d.kind?d.title:d.org} ${flagged(s,d.id)?i('flag',15,'filled')+'<span class="sr-only"> Flagged </span>':''}</strong></span>${i('right',18)}</button>`
 export function docsHTML(s){
- return `${heading(s,'Documents','D')}<p class="secondary">Open a fictional record to inspect its source and supporting details.</p>
+ return `${heading(s,'Documents','D')}<p class="secondary">Open a record to inspect its source and supporting details.</p>
  <div class="doclist">${docs.map(d=>docRow(s,d)).join('')}</div>
  <h3 class="subhead">Information requests (${s.asked.length})</h3>
  ${s.asked.length?`<div class="doclist">${s.asked.map(id=>docRow(s,entry(id))).join('')}</div>`:'<p class="secondary">Responses to your requests will appear here.</p>'}
