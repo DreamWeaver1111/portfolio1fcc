@@ -1,0 +1,7 @@
+#welcome .case-faq{grid-column:1/-1;padding:var(--padding);border-top:1px solid var(--border)}
+.case-faq h3{margin-bottom:.7rem}
+.case-faq details{border-bottom:1px solid var(--rule)}
+.case-faq summary{padding:.85rem 0;color:var(--pine);cursor:pointer;font-weight:700}
+.case-faq details p{max-width:75ch;padding-bottom:1rem}
+.case-faq>p{margin-top:1rem;font-size:.95rem}
+.case-faq a{color:var(--button);text-underline-offset:3px;font-weight:700}

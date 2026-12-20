@@ -1,4 +1,4 @@
-import {profile, trigger, owners, expectations, tx, media, docs, requests} from './case.js?v=10'
+import {profile, trigger, owners, expectations, tx, media, docs, requests} from './case.js?v=11'
 import {icon as i} from './icons.js'
 
 export const esc = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")
@@ -41,7 +41,7 @@ export const matching=f=>{
 const option=(value,label,target)=>`<option value="${value}" ${target===value?'selected':''}>${label}</option>`
 const filter=(name,label,values,f)=>`<select aria-label="${label}" name="${name}" class="filter">${values.map(([v,l])=>option(v,l,f[name])).join('')}</select>`
 export function txHTML(s,f){
- return `${heading(s,'Transactions','T')}<p class="secondary">Business checking •• 4618 &nbsp;·&nbsp; Jul 1 – Sep 30, 2026 &nbsp;·&nbsp; USD</p><p class="fine">The available ledger ends Sep 30 and does not include running balances or October activity. Record any limitations this creates.</p>
+ return `${heading(s,'Transactions','T')}<p class="secondary">Business checking •• 4618 &nbsp;·&nbsp; Jul 1 – Sep 30, 2026 &nbsp;·&nbsp; USD</p><p class="fine">The transaction history ends Sep 30. Running balances and October activity are not available, so keep those limitations in mind during your review.</p>
  <div class="filterbar">
  <label class="searchbox">${i('search',17)}<input name="q" class="filter" type="search" aria-label="Search transactions" placeholder="Search transactions" value="${esc(f.q)}"></label>
  ${filter('month','Month',[['all','All months'],['07','July'],['08','August'],['09','September']],f)}
@@ -60,7 +60,7 @@ export function results(s,f){
 }
 export function mediaHTML(s){
  return `${heading(s,'Adverse media','M')}
- <p class="secondary">Two articles were returned by screening. Review each hit.</p>
+ <p class="secondary">Screening returned two articles. Review both to determine whether they relate to the parties in this case.</p>
  ${media.map(m=>`<article class="story">
  <span class="kicker">${m.id} &nbsp; / &nbsp; ${m.tag}</span>
  <h3>${m.title}</h3>
@@ -74,7 +74,7 @@ export const docRow=(s,d)=>`<button data-do="inspect" data-id="${d.id}" class="d
  <span class="paper-icon">${i(d.kind?'file':'mail',21)}</span>
  <span><span class="fine">${d.id} &nbsp;·&nbsp; ${d.kind||'Response'} &nbsp;·&nbsp; ${d.date}</span><strong>${d.kind?d.title:d.org} ${flagged(s,d.id)?i('flag',15,'filled')+'<span class="sr-only"> Finding recorded </span>':''}</strong></span>${i('right',18)}</button>`
 export function docsHTML(s){
- return `${heading(s,'Documents','D')}<p class="secondary">Open a record to inspect its source and supporting details.</p>
+ return `${heading(s,'Documents','D')}<p class="secondary">Open each record to see where the information came from and what it tells you.</p>
  <div class="doclist">${docs.map(d=>docRow(s,d)).join('')}</div>
  <h3 class="subhead">Information requests (${s.asked.length})</h3>
  ${s.asked.length?`<div class="doclist">${s.asked.map(id=>docRow(s,entry(id))).join('')}</div>`:'<p class="secondary">Responses to your requests will appear here.</p>'}

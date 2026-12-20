@@ -1,7 +1,7 @@
-import {key, disclaimer, sections, requests, ratings, findingKinds} from './case.js?v=10'
-import {esc, renderers, results, detail, source, entry, allItems, flagButton, emptyFilter} from './evidence.js?v=10'
+import {key, disclaimer, sections, requests, ratings, findingKinds} from './case.js?v=11'
+import {esc, renderers, results, detail, source, entry, allItems, flagButton, emptyFilter} from './evidence.js?v=11'
 import {icon as i} from './icons.js'
-import {recap, debrief, reviewText, independence} from './debrief.js?v=10'
+import {recap, debrief, reviewText, independence} from './debrief.js?v=11'
 
 const $=(q,root=document)=>root.querySelector(q)
 const $$=(q,root=document)=>[...root.querySelectorAll(q)]
@@ -133,12 +133,12 @@ function dialogView(title,content,actions='',wide=false){
 }
 function guide(){
  dialogView('Case guide',`<p class="kicker">Enhanced due diligence · Case 001</p>
- <p>The review opens October 15, 2026. You’re reviewing Alderwick’s business account. Follow-up records are dated when received. Decide whether its Moderate risk rating still fits and what to do next based on the information available.</p>
+ <p>You’re reviewing Alderwick’s business account as part of an EDD review opened October 15, 2026. Follow-up records show when the information was received. Use what’s available to decide whether the Moderate risk rating is still appropriate and what you would do next.</p>
  <ol class="steps">
  <li><b>Review the evidence.</b> Compare the expected activity with the ledger. Open individual transactions, read both articles and inspect the supporting records. The progress bar counts sections opened.</li>
- <li><b>Build your case.</b> Use “Add finding” to link an observation to a record. Record red flags, mitigating factors and open questions in their respective lists; use Case notes for broader reasoning.</li>
- <li><b>Identify information gaps.</b> Before revealing suggested requests, record what needs verification and why. Use existing customer files, approved research and banker-mediated clarification. Do not contact customers or counterparties directly or require new documents. Select the appropriate information requests and review the responses in Documents. Some responses leave gaps open.</li>
- <li><b>Make a recommendation.</b> Use the case-specific rating criteria in the recommendation form; weigh supporting and contradictory evidence. You recommend a rating; authorized staff decide. Missing documents alone do not require High. Select a rating or defer, explain your reasoning and submit to see the Sample Investigator Analysis. Compare the evidence and reasoning behind your recommendation with the sample; agreement on the rating is not required.</li>
+ <li><b>Document your findings.</b> Use “Add finding” to link an observation to the record it came from. Separate red flags, mitigating factors and unanswered questions. Use Case notes for anything else you want to remember.</li>
+ <li><b>Identify information gaps.</b> Before looking at the suggested requests, write down what you still need to verify and why. Use existing customer files, approved research sources or ask the banker for clarification. Do not contact customers or counterparties directly or require new documents. Choose your requests and read the responses in Documents. You may not get all the answers you need.</li>
+ <li><b>Make a recommendation.</b> Use the rating criteria in the recommendation form and consider both the concerning activity and the information that helps explain it. You are recommending a rating, not making the final decision. A missing document alone does not justify High. Select a rating or defer, explain your reasoning and submit to see the Sample Investigator Analysis. Your recommendation does not have to match the sample if you can support it with evidence.</li>
  </ol>
  <div class="hint">Work stays in this browser. Nothing is sent to a customer or reviewer. Restart clears this case on this device. Use fictional information only.</div>
  <p class="fine">${disclaimer} ${independence}</p>
@@ -181,7 +181,7 @@ function renderModal(){
  if(!s.final&&!s.asked.length&&!s.requestOptions)return dialogView('Identify information gaps',`<p>Before viewing the suggested requests, identify what remains unverified. What would you ask for, through which authorized channel, and why? What would you do if the information were unavailable?</p>
  <label class="field">Case notes (optional)<textarea name="notes" rows="5" maxlength="6000" placeholder="Record your own questions and evidence gaps…">${esc(s.notes)}</textarea></label>
  <p class="fine">Your notes are saved in this browser. Use existing customer records, approved research or the banker. Direct customer or counterparty outreach and new document demands are outside the scope of this review.</p>`,shut('Back')+btn('reveal-requests','Review available information requests','right','primary'),true)
- return dialogView('Information requests',`<p class="secondary">${s.final?'Review the responses in your submitted file.':'Recommend what to verify through the authorized channel shown. Responses to information requests are recorded in Documents; some leave important questions unresolved.'}</p>
+ return dialogView('Information requests',`<p class="secondary">${s.final?'Review the responses in your submitted file.':'Choose what you would verify using the sources listed. The responses appear in Documents. Some may leave questions unanswered.'}</p>
  ${requests.filter(x=>!s.final||s.asked.includes(x.id)).map(x=>`<div class="request"><span class="kicker">${x.id==='R3'?'Approved research desk':x.id==='R2'?'Existing records':'Banker inquiry'} · ${x.to}</span><h3>${x.title}</h3><p>${x.ask}</p>
  ${s.asked.includes(x.id)?btn('inspect','Read response','done','outline compact received',x.id):btn('ask','Request information','mail','outline compact',x.id)}</div>`).join('')||'<p>No information requested.</p>'}`,shut('Done'),true)
  case 'recommend':return recommendation()
@@ -194,14 +194,14 @@ function recommendation(){
  if(s.seen.length<4)pending.push('Unopened sections include '+sections.filter((_,j)=>!s.seen.includes(j)).map(x=>x[0]).join(', ')+'.')
  if(!s.asked.length)pending.push('You haven’t requested additional information.')
  if(!s.flags.length)pending.push('No findings recorded.')
- dialogView('Risk recommendation',`<p class="secondary">Alderwick Coffee Co. &nbsp;·&nbsp; Current rating <b>Moderate</b></p><p class="fine">Case-specific criteria: Low indicates comparatively limited risk; Moderate indicates risk manageable through standard oversight; High indicates risk requiring enhanced oversight. Defer if a material gap prevents a supported recommendation. You recommend a risk rating; authorized staff decide.</p>
+ dialogView('Risk recommendation',`<p class="secondary">Alderwick Coffee Co. &nbsp;·&nbsp; Current rating <b>Moderate</b></p><p class="fine">For this case, Low means relatively limited risk, Moderate means the risk can be managed with standard oversight, and High means enhanced oversight is needed. Defer if an important information gap prevents you from supporting a recommendation. You recommend the rating; authorized staff make the final decision.</p>
  ${pending.length?`<div class="hint">${pending.join(' ')} You can return to the evidence before submitting.</div>`:''}
  ${recap(s)}
  <fieldset><legend>What risk rating do you recommend?</legend>
  ${ratings.map(([label,desc],j)=>`<label class="radio"><input type="radio" name="rating" value="${j}" ${s.rating===j?'checked':''}><span><b>${label}</b>${desc}</span></label>`).join('')}</fieldset>
  <label class="field">Your rationale<textarea name="why" rows="4" maxlength="5000" placeholder="Cite the evidence, weigh possible explanations and describe what remains uncertain.">${esc(s.why)}</textarea></label>
  <label class="field">Next steps (optional)<textarea name="next" rows="2" maxlength="2000" placeholder="What would you verify or monitor, and when?">${esc(s.next)}</textarea></label>
- <p class="fine">Submitting finalizes your recommendation and opens the comparative analysis. You can review your work or restart afterward.</p>
+ <p class="fine">Once you submit, your recommendation is final for this attempt. You can compare it with the sample analysis, review your work or restart the case.</p>
  `,shut('Back to case')+btn('submit','Submit recommendation','clipboard','primary'),true)
 }
 function clearError(){

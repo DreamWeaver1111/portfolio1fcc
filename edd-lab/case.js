@@ -4,7 +4,7 @@ export const disclaimer = "This is an independent educational exercise. The peop
 export const sections = [
  ['Profile','building','Profile'],['Transactions','transfer','Activity'],['Adverse media','news','Media'],['Documents','files','Documents']
 ]
-export const trigger = 'September receipts exceeded the expected range. Assess whether the current risk rating still fits.'
+export const trigger = 'September receipts were higher than expected. Review the activity to determine whether the current risk rating is still appropriate.'
 export const profile = [
  ['Legal name','Alderwick Coffee Co., LLC'],['Customer since','April 17, 2019'],
  ['Business type','Limited liability company'],['Current risk rating','Moderate'],
@@ -74,10 +74,10 @@ export const docs = [
  text:'Fernlock was stocking up for a new wholesale contract. They told us Rillstone would pay two extra invoices under a seasonal financing line. The $35,200 was their regular order. We shipped all three orders to the same warehouse. The two sales invoices and the Solvena purchase for our October stock are already in the customer records.',source:'Customer statement · Existing records provided Oct 2'}
 ]
 export const requests = [
- {id:'R1',to:'Alderwick’s banker',title:'Clarify the third-party payments',ask:'Ask the banker what is known about the payer arrangement and why the wires came from Rillstone rather than Fernlock.',
+ {id:'R1',to:'Alderwick’s banker',title:'Clarify the third-party payments',ask:'Ask the banker why Rillstone paid the invoices instead of Fernlock and what is known about the arrangement.',
  date:'Oct 16, 2026',org:'Banker clarification',ref:'Internal banker response and existing file note',rows:[['Source','Banker relaying customer explanation; existing customer file'],['Payer named in file','Rillstone Finance LLC, Westmere'],['Written direction on file','AW-419 only'],['Amount referenced','$48,000.00']],
  text:'The banker reports that Alderwick described a seasonal financing arrangement belonging to Fernlock. An October 2 customer-supplied payment direction already in the file names Rillstone for AW-419. Alderwick says the AW-426 instruction was verbal. The banker has no independent confirmation from Fernlock.',source:'Banker’s account of customer explanation · Existing customer-supplied direction, not independently authenticated'},
- {id:'R2',to:'Internal customer file',title:'Review existing delivery records',ask:'Search the existing customer file for delivery records for the two extra September sales; compare quantities and destination.',
+ {id:'R2',to:'Internal customer file',title:'Review existing delivery records',ask:'Look for delivery records for the two additional September sales in the existing customer file. Compare the quantities and delivery location.',
  date:'Oct 19, 2026',org:'Delivery records on file',ref:'Customer-supplied dispatch receipts received Oct 2',rows:[['Recipient','Fernlock Roasters, Bay 4, Mallow Pier'],['FL-288 / AW-419','300 bags delivered Sep 8, 2026'],['FL-305 / AW-426','480 bags delivered Sep 21, 2026'],['Receiving clerk','Elian Torwick, Fernlock Roasters']],
  text:'Two signed delivery receipts already on file show both deliveries to the same warehouse. They do not identify the party responsible for payment. The analyst has no direct confirmation from the carrier.',source:'Internal file search · Customer-supplied receipts attributed to carrier; not independently authenticated'},
  {id:'R3',to:'Registry research desk',title:'Check Rillstone’s identity',ask:'Match the wire originator against the business registry and the details in the press report.',
@@ -91,13 +91,13 @@ export const ratings = [
  ['Low','Lower the rating.'],
  ['Moderate','Keep the current rating.'],
  ['High','Raise the rating.'],
- ['Defer','Recommend no final rating yet; retain the current rating pending a dated follow-up.']
+ ['Defer','Keep the current rating for now and set a follow-up date before making a final recommendation.']
 ]
 export const comparison = [
- 'What evidence supports a lower risk rating than at the April review? Weigh the changed payer, the concentration of receipts, corroboration and remaining uncertainty.',
- 'Explain why the mitigating evidence supports retaining Moderate despite changed receipts and possible recurrence. What would prompt a reassessment?',
- 'Explain why the combined risk factors warrant High despite the mitigating records. What would support a later reduction?',
- 'Identify the unresolved information that prevents a recommendation, the responsible person and date, and how you would manage risk meanwhile.'
+ 'What has changed since the April review that would support a lower rating? Consider the new payer, how much money came from one buyer, and what you could and could not verify.',
+ 'Why does the available evidence support keeping the Moderate rating despite the change in receipts and the possibility of more third-party payments? What would make you reconsider?',
+ 'Why do the risks outweigh the information that helps explain the activity? What would need to change before you could recommend a lower rating?',
+ 'What information do you still need before making a recommendation? Who should follow up, by when, and how would you manage the risk in the meantime?'
 ]
 export const findingKinds = [
  ['red','Red flags','Red flag','flag'],
