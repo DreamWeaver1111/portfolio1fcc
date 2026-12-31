@@ -1,13 +1,13 @@
 // Case 001 — fictional records only. Amounts are signed USD, never inferred from display strings.
-export const key = 'aml-sarah.alderwick.v2'
+export const key = 'aml-sarah.alderwick.v3'
 export const disclaimer = "This is an independent educational exercise. The people, organizations, and transactions in the case are fictional. Follow your institution's procedures for live cases."
 export const sections = [
- ['Profile','building','Profile'],['Transactions','transfer','Activity'],['Adverse media','news','Media'],['Documents','files','Documents']
+ ['Profile','building','Profile'],['Transactions','transfer','Activity'],['Public records','news','Research'],['Documents','files','Documents']
 ]
-export const trigger = 'September receipts were higher than expected. Review the activity to determine whether the current risk rating is still appropriate.'
+export const trigger = 'September receipts were higher than expected. Review the change in activity, document any risk-factor updates and determine whether the findings warrant referral for SAR consideration.'
 export const profile = [
  ['Legal name','Alderwick Coffee Co., LLC'],['Customer since','April 17, 2019'],
- ['Business type','Limited liability company'],['Current risk rating','Moderate'],
+ ['Business type','Limited liability company'],['Business classification','For-profit wholesale importer'],['Current risk rating','Moderate'],
  ['Account','Business checking •• 4618'],['Reported annual revenue','$1.5 million']
 ]
 export const owners = [
@@ -47,7 +47,7 @@ export const tx = [
  ['09-22',r,'Wire',78000,'AW-426 / Fernlock'],
  ['09-23',d,'Wire',-71500,'Crop lot SG-82'],
  ['09-30',g,'ACH',-25700,'September wages']
-].map(([date,name,rail,amount,memo],i)=>({date,name,rail,amount,memo,id:'T'+String(i+1).padStart(2,'0'),originator:name===r?'8 Hallow Quay, Westmere':'',location:name===d?'Sierra Nola, Cordavia':name===e?'Orovale, Montierra':name===r?'Westmere, domestic':'Domestic'}))
+].map(([date,name,rail,amount,memo],i)=>({date,name,rail,amount,memo,id:'T'+String(i+1).padStart(2,'0'),achName:rail==='ACH'?({[a]:'FERNLOCK ROASTERS',[b]:'JUNIPERWAKE COFFEE',[c]:'BRINDLE PIER',[f]:'MASTGROVE FREIGHT',[g]:'ALDERWICK PAYROLL',[h]:'QUAYFEN PROPERTIES'}[name]||'Name Not Present'):'',external:rail==='ACH'?({[a]:'•• 7834',[b]:'•• 2049',[c]:'Not available in ACH record',[f]:'•• 6271',[g]:'Not available in ACH record',[h]:'•• 1196'}[name]||'Not available in ACH record'):'',originator:name===r?'8 Hallow Quay, Westmere':'',location:name===d?'Sierra Nola, Cordavia':name===e?'Orovale, Montierra':name===r?'Westmere, domestic':'Domestic'}))
 export const media = [
  {id:'M1',source:'Westmere Trade Ledger', date:'Sep 28, 2026',tag:'Counterparty',name:'Rillstone Finance LLC', title:'Wholesaler challenges invoices financed by Rillstone',
  text:['A Westmere wholesaler has filed a civil complaint against Rillstone Finance LLC, alleging the lender advanced funds against duplicate produce invoices. The complaint identifies Rillstone Finance LLC as the company registered under RF-2846.','Rillstone denies the allegations and says the invoices covered separate shipments. The court has yet to rule. Neither Alderwick nor Fernlock is named in the complaint.'],
@@ -56,7 +56,23 @@ export const media = [
  text:['Mira Bellwyn, 58, of Linden Reach, was sentenced on Tuesday after pleading guilty to diverting tenant payments while managing apartments for Glenwick Row Rentals.','Bellwyn held the position from 2015 to 2024. The company said it had recovered part of the missing rent.'],
  note:'Local court reporting. The article gives no birth date or other identifying details beyond her name, age, town and former employer.'}
 ]
+// New fictional account-opening and research exhibits for v2; original transaction amounts and dates unchanged.
+export const publicRecords = [...media.map(m=>({...m,url:'https://'+(m.id==='M1'?'westmeretradeledger':'lindenreachgazette')+'.example/archive/'+m.id.toLowerCase(),access:'Oct 15, 2026'})),
+ {id:'P1',tag:'Business registry',name:'Alderwick Coffee Co LLC Mira Bellwyn Theo Veylan',source:'Port Briar business registry',date:'Apr 17, 2019',title:'Alderwick Coffee Co., LLC',text:['Active domestic limited liability company formed April 17, 2019; registered office Port Briar, Oregon. Listed managing member: Mira Bellwyn.'],note:'Registry entry supports business identity, not individual transactions.',url:'https://portbriarregistry.example/records/alderwick',access:'Oct 15, 2026'},
+ {id:'P2',tag:'Business website',name:'Alderwick Coffee Co Mira Bellwyn Theo Veylan',source:'Alderwick Coffee Co.',date:'Aug 2026',title:'Wholesale green coffee',text:['We source green coffee from growers in Cordavia and Montierra and supply domestic roasters from our warehouse in Port Briar. Mira manages sourcing; Theo manages sales.'],note:'Company-published description, not independent verification of individual shipments.',url:'https://alderwick.example/about',access:'Oct 15, 2026'},
+ ...[
+ ['P3','Fernlock Roasters','Wholesale and commercial coffee roasting in Port Briar; warehouse at Bay 4, Mallow Pier.'],
+ ['P4','Juniperwake Coffee','Domestic coffee roaster and distributor.'],
+ ['P5','Brindle Pier Roasting','Domestic commercial coffee roasting.'],
+ ['P6','Solvena Growers Co-op','Green coffee growers cooperative based in Sierra Nola, Cordavia.'],
+ ['P7','Orovale Estates','Coffee farm and green coffee exporter based in Orovale, Montierra.'],
+ ['P8','Mastgrove Freight','Domestic freight and warehousing services.'],
+ ['P9','Quayfen Properties','Commercial property leasing.']
+ ].map(([id,name,body])=>({id,tag:'Business directory',name,source:'Trade and commercial directory',date:'Sep 2026',title:name,text:[body],note:'Business listing; does not establish the purpose of a particular payment.',url:'https://trade-directory.example/records/'+id.toLowerCase(),access:'Oct 15, 2026'}))
+]
 export const docs = [
+ {id:'D0',kind:'Account-opening record',date:'Apr 17, 2019',title:'Business account-opening questionnaire',org:'Port Briar Commercial Bank',ref:'Account ending 4618',rows:[['Entity','Alderwick Coffee Co., LLC'],['Business','For-profit wholesale green coffee importer'],['Nonprofit','No'],['Purpose','Collect domestic wholesale sales; pay suppliers and operating expenses'],['International activity','Expected outgoing supplier wires to Cordavia and Montierra; no expected foreign receipts'],['Owners / signers','Mira Bellwyn (purchasing), Theo Veylan (sales)'],['PEP / related PEP disclosure','Both signers answered No at opening; self-reported'],['Third-party payments','Not anticipated']],text:'Opening questionnaire reflects information supplied at account opening; the April 2026 annual profile review contains the more recent expected amounts and activity.',source:'Account-opening file · Customer-supplied answers'},
+
  {id:'D1',kind:'Customer record',date:'Apr 17, 2026',title:'Annual profile review',org:'Port Briar Commercial Bank',ref:'Review file PB-4618',
  rows:[['Relationship','Alderwick Coffee Co., LLC'],['Account purpose','Wholesale green coffee sales and import costs'],['Ownership verified','Mira Bellwyn, 70%  ·  Theo Veylan, 30%'],['Primary contact','Mira Bellwyn, born May 1984'],['Key buyers','Fernlock Roasters, Brindle Pier Roasting and Juniperwake Coffee'],['Foreign suppliers','Solvena Growers Co-op (Cordavia) and Orovale Estates (Montierra)']],
  text:'The owners report annual revenue of $1.5 million. Expected monthly receipts are $100,000–$150,000. Buyers remit by ACH from their own accounts. No outside payer was disclosed at this review.',source:'Relationship file · Signed by both members'},
@@ -88,19 +104,16 @@ export const requests = [
  text:'The banker relays Theo’s expectation of a return to normal volumes in January. Theo says Fernlock arranged the financing and instructions came by phone. The banker has no independent support for the forecast or the possible November advance.',source:'Banker relaying customer explanation · Forecast not independently verified'}
 ]
 export const ratings = [
- ['Low','Lower the rating.'],
- ['Moderate','Keep the current rating.'],
- ['High','Raise the rating.'],
- ['Defer','Keep the current rating for now and set a follow-up date before making a final recommendation.']
+ ['Do not refer at this time','The available evidence does not support suspicion warranting referral. Document your reasoning and remaining gaps.'],
+ ['Refer for SAR consideration','Describe the specific facts and pattern that warrant further suspicious activity review. Authorized staff decide whether to file.']
 ]
 export const comparison = [
- 'What has changed since the April review that would support a lower rating? Consider the new payer, how much money came from one buyer, and what you could and could not verify.',
- 'Why does the available evidence support keeping the Moderate rating despite the change in receipts and the possibility of more third-party payments? What would make you reconsider?',
- 'Why do the risks outweigh the information that helps explain the activity? What would need to change before you could recommend a lower rating?',
- 'What information do you still need before making a recommendation? Who should follow up, by when, and how would you manage the risk in the meantime?'
+ 'Which records support a legitimate explanation? Address the unresolved authorization and relevant allegation rather than treating a missing document as proof of wrongdoing.',
+ 'Which facts, taken together, support suspicion beyond unusual activity alone? Explain why the mitigating records are insufficient and leave any filing decision to authorized staff.'
 ]
 export const findingKinds = [
  ['red','Red flags','Red flag','flag'],
  ['mitigant','Mitigating factors','Mitigating factor','done'],
  ['gap','Open questions','Open question','info']
 ]
+

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#103e35">
 <link rel="canonical" href="https://www.sarahslate.com/edd-lab/">
-<meta name="description" content="Practice enhanced due diligence in this free AML case for beginners. Review a fictional coffee importer’s activity, request records and recommend a risk rating.">
+<meta name="description" content="Practice enhanced due diligence in this free AML case for beginners. Review a fictional coffee importer’s activity, request records and assess risk factors and decide whether escalation is warranted.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="AML with Sarah">
 <meta property="og:title" content="Alderwick Coffee Co. | EDD Case Lab">
@@ -15,17 +15,17 @@
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Two wires. $126,000. Would you change the risk rating? An interactive EDD case from AML with Sarah.">
+<meta property="og:image:alt" content="Two wires. $126,000. Does the activity warrant escalation? An interactive EDD case from AML with Sarah.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Alderwick Coffee Co. | Enhanced Due Diligence (EDD) Case Lab | AML with Sarah</title>
+<title>Fictional EDD Training Exercise - Case 001 | Alderwick Coffee Co. | AML with Sarah</title>
 <link rel="stylesheet" href="intro.css">
 <link rel="icon" href="mark.svg">
 <link rel="preload" href="fonts/Lora_400Regular.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preload" href="fonts/DMSans_400Regular.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="styles.css?v=5">
-<script type="module" src="app.js?v=11"></script>
+<link rel="stylesheet" href="styles.css?v=caption-3">
+<script type="module" src="app.js?v=12"></script>
 </head>
 <body>
 <a href="#welcome" class="skip">Skip to case introduction</a>
@@ -34,6 +34,7 @@
   <a class="brand" href="/aml-with-sarah/" aria-label="AML with Sarah · All case exercises"><img src="mark.svg" width="41" height="41" alt=""><span>AML <em>with</em> Sarah</span></a>
   <span class="lab">EDD Case Lab</span>
   <nav aria-label="Case tools" hidden>
+   <button data-do="intro">Case introduction</button>
    <button data-do="guide"><span data-icon="book"></span>Case guide</button>
    <button data-do="reset" aria-label="Restart case" title="Restart case"><span data-icon="restart"></span><span>Restart</span></button>
   </nav>
@@ -42,25 +43,28 @@
 <main class="shell">
  <div class="hero">
   <div class="intro">
-   <div class="eyeline"><span class="eyebrow"><span data-icon="folder"></span>Fictional training exercise · Case 001</span><span class="pill" id="progress">Not started</span></div>
+   <div class="eyeline"><span class="eyebrow"><span data-icon="folder"></span>Fictional EDD Training Exercise - Case 001</span><span class="pill" id="progress">Not started</span></div>
    <h1>Alderwick Coffee Co.</h1>
    <div class="meta"><span><span data-icon="coffee"></span>Coffee importer</span><span><span data-icon="pin"></span>Port Briar, OR</span><span><span data-icon="calendar"></span>Review opened Oct 15, 2026</span></div>
   </div>
-  <img class="hero-art" src="port.webp" alt="" width="2172" height="724">
+  <figure class="hero-figure">
+   <img class="hero-art" src="port.webp" alt="Vintage engraving of a cargo ship carrying containers beside sacks of green coffee and coffee foliage." width="2172" height="724">
+   <figcaption class="cover-caption">AI-generated illustration for scene-setting; not case evidence.</figcaption>
+  </figure>
  </div>
  <section id="welcome" tabindex="-1" class="panel" aria-labelledby="brief-title">
   <div class="brief">
    <p class="kicker">Enhanced due diligence (EDD)</p>
-   <h2 id="brief-title">Would you change the risk rating?</h2>
+   <h2 id="brief-title">Does the activity warrant escalation?</h2>
    <p>September receipts were higher than expected, in part because of two incoming wires totaling <strong>$126,000</strong>. Does the activity still make sense for this coffee importer?</p>
-   <p>This free case is designed for new anti-money laundering (AML) analysts. Start with the customer profile, then review the transactions, documents and adverse media. Make note of any red flags, request information where needed and explain your risk recommendation.</p>
-   <p><strong>The fictional scenario and sample analysis were created with AI assistance and reviewed by Sarah Slate.</strong> The scenario and sample analysis may contain errors. Check the evidence and current guidance. This exercise provides no legal, regulatory or professional advice.</p>
+   <p>This free case is designed for new anti-money laundering (AML) analysts. Start with the customer profile, then review the transactions, documents and adverse media. Make note of any red flags, request information where needed and record any risk-factor updates, write a concise EDD narrative and explain whether the available evidence warrants referral for SAR consideration.</p>
+   <p>AI generated this fictional case and its sample analysis. They may contain errors. Weigh the evidence yourself and check current guidance. This exercise provides no legal, regulatory or professional advice. The original case was reviewed by Sarah Slate; this revision is a private draft pending review.</p>
   </div>
   <div class="entry">
    <h3>Before you begin</h3>
    <p>Use fictional information only. Your notes and answers stay in this browser. <a href="terms.html#privacy" target="_blank" rel="noopener noreferrer">Privacy statement</a></p>
    <p>Practice is free. Get written permission before reselling, repackaging or using the lab in commercial training.</p>
-   <form id="agreement" data-version="2026-12-12" hidden>
+   <form id="agreement" data-version="2026-12-30-v2" hidden>
     <div class="agree-line">
      <input type="checkbox" id="accept" required autocomplete="off" aria-describedby="remember">
      <label for="accept">I agree to the <a href="terms.html" target="_blank" rel="noopener noreferrer">Terms of Use</a>.</label>
@@ -68,12 +72,13 @@
     <button type="submit" class="primary"><span id="enter-label">Start case</span><span data-icon="right"></span></button>
     <p class="fine" id="remember">This browser remembers your acceptance when storage is available.</p>
    </form>
+   <button type="button" id="resume" class="primary" data-do="resume" hidden>Resume case</button>
    <noscript>Enable JavaScript to open the interactive case. You can also try a <a href="/aml-with-sarah/wire-review/">short wire review</a> without JavaScript.</noscript>
   </div>
   <div class="case-faq">
    <h3>Questions about the case</h3>
    <details><summary>What if I’m new to EDD?</summary><p>Start with the expected activity in Alderwick’s customer profile. Compare it with September’s records. Open the Analyst Reference Desk during your review for questions to guide you and links to public FinCEN readings.</p></details>
-   <details><summary>Is there one right risk rating?</summary><p>You may reach a different conclusion from the sample analysis, and that's okay. What matters is whether the evidence supports your recommendation. Explain any unanswered questions and what would make you reconsider the rating.</p></details>
+   <details><summary>Is there one right conclusion?</summary><p>You may reach a different conclusion from the sample analysis, and that's okay. What matters is whether the evidence supports your decision. Explain what remains unanswered, which risk factors have changed and what would change your escalation decision.</p></details>
    <p>Prefer a shorter exercise? Try the <a href="/aml-with-sarah/wire-review/">wire review</a> or the <a href="/aml-with-sarah/mexc-global/">MEXC Global effective-date exercise</a>.</p>
   </div>
  </section>
@@ -86,7 +91,7 @@
   <div class="desk-body" role="region" aria-label="Review questions and FinCEN resources" tabindex="0">
    <section>
     <h3>New to enhanced due diligence?</h3>
-    <p>A red flag is a starting point. Use these questions and the FinCEN readings below to weigh the evidence before you recommend a risk rating.</p>
+    <p>A red flag is a starting point. Use these questions and the FinCEN readings below to weigh the evidence before you assess risk factors and decide whether escalation is warranted.</p>
     <ol>
      <li>What activity would you expect from this customer?</li>
      <li>What changed, and when?</li>
@@ -95,7 +100,7 @@
      <li>What would you still need to verify?</li>
     </ol>
     <h3>Assess the customer’s risk</h3>
-    <p>Compare the changes in activity with the information that helps explain them. Think about what you still don't know and whether the activity is likely to continue. An elevated risk rating is not itself a finding of wrongdoing. Rating methods and resources vary by institution.</p>
+    <p>Compare the changes in activity with the information that helps explain them. Think about what you still don't know and whether the activity is likely to continue. A risk-factor update can affect the rating under the institution’s risk model. It is not a finding of wrongdoing or a SAR decision. In this case, authorized staff handle rating and SAR filing decisions.</p>
     <h3>Obtaining additional information</h3>
     <p>In this case, you can review existing customer files, transaction history and approved research sources, or ask the customer’s banker for clarification. You don't contact customers or counterparties directly or require new documents. Be clear about what the customer said, what the banker observed and what you could verify independently. Note any information you couldn't obtain and how that affects your review. Other institutions may have different procedures and resources.</p>
    </section>
@@ -132,3 +137,4 @@
 <div id="notice" role="status" aria-live="polite"></div>
 </body>
 </html>
+

@@ -1,7 +1,7 @@
-import {key, disclaimer, sections, requests, ratings, findingKinds} from './case.js?v=11'
-import {esc, renderers, results, detail, source, entry, allItems, flagButton, emptyFilter} from './evidence.js?v=11'
+import {key, disclaimer, sections, requests, ratings, findingKinds} from './case.js?v=12'
+import {esc, renderers, results, publicResults, searchPublic, detail, source, entry, allItems, flagButton, emptyFilter} from './evidence.js?v=12'
 import {icon as i} from './icons.js'
-import {recap, debrief, reviewText, independence} from './debrief.js?v=11'
+import {recap, debrief, reviewText, independence, aiNotice} from './debrief.js?v=12'
 
 const $=(q,root=document)=>root.querySelector(q)
 const $$=(q,root=document)=>[...root.querySelectorAll(q)]
@@ -9,12 +9,12 @@ const modal=$('#modal')
 const desk=$('main > .desk')
 const agreement=$('#agreement')
 const termsKey='aml-sarah.alderwick.terms'
-const fresh=()=>({tab:0,seen:[0],flags:[],asked:[],requestOptions:false,notes:'',rating:null,why:'',next:'',final:false})
+const fresh=()=>({tab:0,seen:[0],flags:[],asked:[],requestOptions:false,notes:'',rating:null,why:'',factors:'',narrative:'',next:'',publicQuery:'',searches:[],retained:[],final:false})
 let s=fresh(), filters=emptyFilter(), saved=false
 try{
  const stored=JSON.parse(localStorage.getItem(key))
  if(stored&&stored.seen&&sections[stored.tab]){
-  s=stored
+  s={...fresh(),...stored}
   $('#enter-label').textContent=s.final?'Review submitted case':'Continue case'
  }
 }catch{}
@@ -43,7 +43,7 @@ function findingBlock([kind,label,single,icon]){
  </div>
  ${rows.length?`<div class="flag-list finding-${kind}">${rows.slice(0,2).map(({f,j})=>`<button data-do="edit" data-id="${j}"><span>${esc(f.text)}</span>${i(s.final?'right':'pencil',15)}</button>`).join('')}${rows.length>2?btn('flags','View all '+rows.length,null,'quiet',kind):''}</div>`:''}`
 }
-const primary=()=>s.final?btn('review','View sample analysis','book','primary'):btn('recommend','Make recommendation','clipboard','primary')
+const primary=()=>s.final?btn('review','View sample analysis & narrative','book','primary'):btn('recommend','Complete EDD review','clipboard','primary')
 function workContents(){
  return `<div class="progress-block">
  <div class="progress-text"><span>Sections opened</span><b>${s.seen.length} of 4</b></div>
@@ -61,7 +61,7 @@ function workContents(){
 }
 function paintWorkspace(){
  $('#side').innerHTML=`<div class="panel workspace"><h2>${i('notebook',24)}Analyst workspace</h2>${workContents()}</div>`
- $('#dock').innerHTML=`${btn('workspace','Workspace','notebook','outline')}${s.final?btn('review','Analysis','book','primary'):btn('recommend','Recommend','clipboard','primary')}`
+ $('#dock').innerHTML=`${btn('workspace','Workspace','notebook','outline')}${s.final?btn('review','Analysis','book','primary'):btn('recommend','Complete EDD','clipboard','primary')}`
  $('#progress').textContent=s.final?'Submitted':'In progress'
 }
 function paintSection(){
@@ -132,16 +132,16 @@ function dialogView(title,content,actions='',wide=false){
  $('.dialog-body',modal).scrollTop=frame.scroll||0
 }
 function guide(){
- dialogView('Case guide',`<p class="kicker">Enhanced due diligence · Case 001</p>
- <p>You’re reviewing Alderwick’s business account as part of an EDD review opened October 15, 2026. Follow-up records show when the information was received. Use what’s available to decide whether the Moderate risk rating is still appropriate and what you would do next.</p>
+ dialogView('Case guide',`<p class="kicker">Fictional EDD Training Exercise - Case 001</p>
+ <p>You’re reviewing Alderwick’s business account as part of an EDD review opened October 15, 2026. Follow-up records show when the information was received. Identify changes to the customer’s risk factors, and decide whether the evidence warrants referral for SAR consideration. The current rating is context; authorized staff and the institution’s risk model determine any rating changes.</p>
  <ol class="steps">
- <li><b>Review the evidence.</b> Compare the expected activity with the ledger. Open individual transactions, read both articles and inspect the supporting records. The progress bar counts sections opened.</li>
+ <li><b>Review the evidence.</b> Compare the expected activity with the ledger. Open individual transactions, search public records, retain relevant sources and inspect the supporting records. The progress bar counts sections opened.</li>
  <li><b>Document your findings.</b> Use “Add finding” to link an observation to the record it came from. Separate red flags, mitigating factors and unanswered questions. Use Case notes for anything else you want to remember.</li>
  <li><b>Identify information gaps.</b> Before looking at the suggested requests, write down what you still need to verify and why. Use existing customer files, approved research sources or ask the banker for clarification. Do not contact customers or counterparties directly or require new documents. Choose your requests and read the responses in Documents. You may not get all the answers you need.</li>
- <li><b>Make a recommendation.</b> Use the rating criteria in the recommendation form and consider both the concerning activity and the information that helps explain it. You are recommending a rating, not making the final decision. A missing document alone does not justify High. Select a rating or defer, explain your reasoning and submit to see the Sample Investigator Analysis. Your recommendation does not have to match the sample if you can support it with evidence.</li>
+ <li><b>Complete the review.</b> Document changes to risk factors and explain whether referral for SAR consideration is warranted. Write a concise EDD narrative: customer description and KYC with any attributable derogatory information, broad incoming/outgoing activity, major counterparties with evidence-based explanations, risk-factor updates and conclusion. Keep detailed calculations and excluded matches in your investigative notes. Submit to compare with the sample analysis and sample EDD narrative.</li>
  </ol>
- <div class="hint">Work stays in this browser. Nothing is sent to a customer or reviewer. Restart clears this case on this device. Use fictional information only.</div>
- <p class="fine">${disclaimer} ${independence}</p>
+ <div class="hint">Work stays in this browser. Nothing is sent to a customer or reviewer. Case introduction returns to the opening without clearing work. Restart clears your current review, including retained records. Use fictional information only.</div>
+ <p class="fine">${disclaimer} ${independence} ${aiNotice}</p>
  <p class="case-links"><a href="terms.html" target="_blank" rel="noopener noreferrer">Terms of Use</a><a href="terms.html#privacy" target="_blank" rel="noopener noreferrer">Lab privacy</a><a target="_blank" rel="noopener noreferrer" href="/privacy.html">Site privacy policy</a><a target="_blank" rel="noopener noreferrer" href="/accessibility.html">Accessibility</a></p>`,btn('back','Return to case',null,'primary'))
 }
 function renderModal(){
@@ -150,13 +150,13 @@ function renderModal(){
  switch(name){
  case 'guide': return guide()
  case 'workspace':return dialogView('Analyst workspace',`<div class="workspace mobile-work">${workContents()}</div>`)
- case 'reset':return dialogView('Restart this case?',`<p>This clears the notes, findings, requests and recommendation for Alderwick on this device. You’ll start with the original evidence.</p>`,shut('Cancel')+btn('confirm-reset','Restart case','restart','danger'))
+ case 'reset':return dialogView('Restart this case?',`<p>This clears the notes, findings, requests, retained evidence, search history and submitted review for Alderwick on this device. You’ll start with the original evidence.</p>`,shut('Cancel')+btn('confirm-reset','Restart case','restart','danger'))
  case 'inspect':{
   const x=entry(id)
-  const title=x.rail?'Transaction '+id:x.tag?'Media finding '+id:x.ask?'Response '+id:x.title
+  const title=x.rail?'Transaction '+id:x.tag?'Public record '+id:x.ask?'Response '+id:x.title
   const isNew=x.ask&&!s.asked.includes(id)
-  return dialogView(title,(isNew?'<p class="hint">This information was not obtained before your recommendation was submitted.</p>':'')+detail(x),
-   shut(stack.length>1?'Back':'Done')+flagButton(s,id),!!(x.tag||x.rows))
+  return dialogView(title,(isNew?'<p class="hint">This information was not obtained before your review was submitted.</p>':'')+detail(x),
+   shut(stack.length>1?'Back':'Done')+flagButton(s,id)+(x.tag&&!s.final?btn('retain',s.retained.includes(id)?'Remove from retained evidence':'Retain supporting evidence',null,'outline',id):''),!!(x.tag||x.rows))
  }
  case 'flags':{
   const [kind,label,single]=kindInfo(id)
@@ -186,7 +186,7 @@ function renderModal(){
  ${s.asked.includes(x.id)?btn('inspect','Read response','done','outline compact received',x.id):btn('ask','Request information','mail','outline compact',x.id)}</div>`).join('')||'<p>No information requested.</p>'}`,shut('Done'),true)
  case 'recommend':return recommendation()
  case 'copy-text':return dialogView('Copy review',`<p>Select and copy the review text.</p><label class="field">Review text<textarea readonly rows="12">${esc(reviewText(s))}</textarea></label>`,shut('Back'),true)
- case 'review':return dialogView('Recommendation review',debrief(s),btn('download','Save review','download','outline')+btn('copy-review','Copy review',null,'outline')+btn('back','Return to case',null,'primary'),true)
+ case 'review':return dialogView('EDD review and sample analysis',debrief(s),btn('download','Save review','download','outline')+btn('copy-review','Copy review',null,'outline')+btn('back','Return to case',null,'primary'),true)
  }
 }
 function recommendation(){
@@ -194,15 +194,18 @@ function recommendation(){
  if(s.seen.length<4)pending.push('Unopened sections include '+sections.filter((_,j)=>!s.seen.includes(j)).map(x=>x[0]).join(', ')+'.')
  if(!s.asked.length)pending.push('You haven’t requested additional information.')
  if(!s.flags.length)pending.push('No findings recorded.')
- dialogView('Risk recommendation',`<p class="secondary">Alderwick Coffee Co. &nbsp;·&nbsp; Current rating <b>Moderate</b></p><p class="fine">For this case, Low means relatively limited risk, Moderate means the risk can be managed with standard oversight, and High means enhanced oversight is needed. Defer if an important information gap prevents you from supporting a recommendation. You recommend the rating; authorized staff make the final decision.</p>
+ dialogView('Complete EDD review',`<p class="secondary">Alderwick Coffee Co. · Current risk rating <b>Moderate</b></p><p class="fine">You document risk-factor changes rather than assigning a rating. Authorized staff assess the effect under the bank’s risk model and decide whether to file a SAR. A higher rating or a missing record alone does not establish suspicion.</p>
  ${pending.length?`<div class="hint">${pending.join(' ')} You can return to the evidence before submitting.</div>`:''}
  ${recap(s)}
- <fieldset><legend>What risk rating do you recommend?</legend>
+ <label class="field">Risk-factor updates<textarea name="factors" rows="4" maxlength="5000" placeholder="What has changed in the customer profile or activity? Separate verified facts from reported expectations.">${esc(s.factors)}</textarea></label>
+ <fieldset><legend>Does the activity warrant referral for SAR consideration?</legend>
  ${ratings.map(([label,desc],j)=>`<label class="radio"><input type="radio" name="rating" value="${j}" ${s.rating===j?'checked':''}><span><b>${label}</b>${desc}</span></label>`).join('')}</fieldset>
- <label class="field">Your rationale<textarea name="why" rows="4" maxlength="5000" placeholder="Cite the evidence, weigh possible explanations and describe what remains uncertain.">${esc(s.why)}</textarea></label>
+ <label class="field">Decision rationale<textarea name="why" rows="4" maxlength="5000" placeholder="Explain the evidence for your decision, including mitigating information and unresolved questions.">${esc(s.why)}</textarea></label>
+ <details><summary>EDD narrative writing guide</summary><p>Describe the customer and corroborated KYC findings, including whether attributable derogatory information was located for the customer and relevant owners or signers. Summarize broad incoming and outgoing transaction types. For significant or unusual counterparties, include relevant amounts, relationships and why the activity is or is not suspicious. Summarize attributable derogatory findings with source, date, status and archived link where applicable. Keep excluded matches and detailed calculations in your supporting file. End with risk-factor updates, decision and follow-up.</p></details>
+ <label class="field">Your EDD narrative<textarea name="narrative" rows="9" maxlength="10000" placeholder="Write a concise professional review.">${esc(s.narrative)}</textarea></label>
  <label class="field">Next steps (optional)<textarea name="next" rows="2" maxlength="2000" placeholder="What would you verify or monitor, and when?">${esc(s.next)}</textarea></label>
- <p class="fine">Once you submit, your recommendation is final for this attempt. You can compare it with the sample analysis, review your work or restart the case.</p>
- `,shut('Back to case')+btn('submit','Submit recommendation','clipboard','primary'),true)
+ <p class="fine">Submitting locks this attempt and reveals the sample analysis and EDD narrative. You may still return to the introduction and inspect evidence.</p>
+ `,shut('Back to case')+btn('submit','Submit EDD review','clipboard','primary'),true)
 }
 function clearError(){
  for(const field of $$('[aria-invalid=true]',modal)){
@@ -230,7 +233,9 @@ function commitFlag(){
  if(!stack.length)notify('Finding saved')
 }
 function submit(){
- if(s.rating===null)return error('Choose a risk rating or defer the decision.','[name=rating]')
+ if(s.rating===null)return error('Choose whether to refer for SAR consideration.','[name=rating]')
+ if(!s.factors.trim())return error('Record the risk-factor changes or explain why none are needed.','[name=factors]')
+ if(!s.narrative.trim())return error('Write your EDD narrative before submitting.','[name=narrative]')
  if(!s.why.trim())return error('Explain how the evidence supports your decision.','[name=why]')
  s.final=true;save();paint();stack=[{name:'review'}];renderModal()
 }
@@ -257,7 +262,7 @@ document.addEventListener('input',e=>{
   return
  }
  if(s.final)return
- if(n==='notes'||n==='why'||n==='next'||n==='rating'){
+ if(n==='notes'||n==='why'||n==='next'||n==='rating'||n==='factors'||n==='narrative'){
   s[n]=n==='rating'?Number(t.value):t.value
   if(n==='notes')$$('[name=notes]').forEach(el=>{if(el!==t)el.value=s.notes})
   save()
@@ -272,6 +277,12 @@ document.addEventListener('click',e=>{
  if(!el)return
  const {do:action,id=''}=el.dataset
  switch(action){
+ case 'intro':return showIntroduction()
+ case 'resume':return enterCase(true)
+ case 'public-search':return runPublicSearch()
+ case 'retain':
+  if(s.final)return
+  s.retained=s.retained.includes(id)?s.retained.filter(x=>x!==id):[...s.retained,id];save();paint();return renderModal()
  case 'tab':return changeTab(+id)
  case 'back':return back()
  case 'clear':filters=emptyFilter();paintSection();return $('.searchbox input').focus({preventScroll:true})
@@ -310,6 +321,20 @@ modal.addEventListener('cancel',e=>{
 })
 modal.addEventListener('click',e=>{if(e.target===modal)back()})
 $$('[data-icon]').forEach(span=>span.outerHTML=i(span.dataset.icon,span.closest('nav')?18:17))
+function runPublicSearch(){
+ s.publicQuery=($('[name=publicQuery]')?.value||'').trim()
+ if(s.publicQuery&&!s.final&&!s.searches.some(x=>x.q.toLowerCase()===s.publicQuery.toLowerCase()))s.searches.push({q:s.publicQuery,count:searchPublic(s.publicQuery).length})
+ save();paintSection();$('[name=publicQuery]')?.focus()
+}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.name==='publicQuery'){e.preventDefault();runPublicSearch()}})
+function showIntroduction(){
+ if(modal.open)closeAll()
+ $('#welcome').hidden=false
+ for(const el of [desk,$('.columns'),$('#dock'),$('.topbar nav')])el.hidden=true
+ agreement.hidden=true;$('#resume').hidden=false
+ $('.skip').href='#welcome';$('.skip').textContent='Skip to case introduction'
+ $('#welcome').focus();window.scrollTo(0,0)
+}
 function enterCase(moveFocus){
  $('#welcome').hidden=true
  for(const el of [desk,$('.columns'),$('#dock'),$('.topbar nav')])el.hidden=false
@@ -322,7 +347,7 @@ function enterCase(moveFocus){
 // Only the terms version is remembered. A change in terms leaves the case record intact.
 let accepted=false
 try{accepted=localStorage.getItem(termsKey)===agreement.dataset.version}catch{}
-if(accepted)enterCase(false)
+if(accepted){agreement.hidden=true;$('#resume').hidden=false}
 else {
  agreement.hidden=false
  $('#accept').checked=false
@@ -330,6 +355,7 @@ else {
   e.preventDefault()
   if(!agreement.reportValidity())return
   try{localStorage.setItem(termsKey,agreement.dataset.version)}catch{}
-  enterCase(true)
+  agreement.hidden=true;$('#resume').hidden=false;enterCase(true)
  })
 }
+
