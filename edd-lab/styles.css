@@ -514,3 +514,58 @@ body:has(#welcome:not([hidden])) footer,.terms footer{padding-bottom:32px}
 .topbar nav{flex-wrap:wrap}
 #resume[hidden]{display:none}
 @media(max-width:540px){.topbar nav button{font-size:.75rem;padding:6px}.topbar nav{gap:5px}}
+
+
+/* Hybrid preview: original visual design, persistent evidence panels. */
+.evidence-panel{margin:0}
+.evidence-panel>summary{display:none}
+.evidence-panel:not([open]){height:0;overflow:hidden}
+.protected-token{font-style:inherit;font-weight:inherit;color:inherit}
+[data-flag-mark]{font-style:normal;color:inherit}
+.preview-note{font-size:.78rem;color:var(--muted);text-align:center;padding:8px 0;border-bottom:1px solid var(--rule)}
+#tabs button{white-space:normal;min-width:0;overflow-wrap:normal}
+#tabs button span{max-width:100%;text-align:center}
+.totals b{white-space:nowrap}
+.workspace .mini{white-space:nowrap;flex-shrink:0}
+@media(max-width:420px){.topbar nav{gap:4px}.topbar nav button{white-space:normal;line-height:1.2}.filterbar select{width:100%;min-width:0}.totals b{letter-spacing:-.035em;font-size:.98rem}.section-head{flex-wrap:wrap}#tabs button{font-size:clamp(.65rem,2.7vw,.85rem);overflow-wrap:anywhere}}
+
+/* Keep protected search counts and queries separate even when translation strips whitespace. */
+#public-count:not([hidden]){display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .32em}
+#hit-query{overflow-wrap:anywhere;min-width:0}
+
+/* Non-interactive, collapsed source bank; moved into the native dialog on open. */
+#dialog-bank{margin:0;padding:0;border:0;pointer-events:none}
+.protected-token.acronym{white-space:nowrap;overflow-wrap:normal;word-break:normal}
+.desk .desk-body details>summary{display:block;overflow-wrap:normal;word-break:normal;line-height:1.4}
+
+/* Short, explicitly bilingual language assistance, available before agreement. */
+.language-assistance{margin:14px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:4px 0}
+.language-assistance summary{line-height:1.4}
+.language-assistance p{margin:10px 0;line-height:1.55}
+
+/* Desktop translation QA: allow long localized dates and payment types to wrap
+   within their own cells; preserve the original stacked phone layout. */
+.brief{align-self:start}
+.reviewed-language,.literal-location{font-style:normal}
+.ratio{display:flex!important;align-items:baseline;justify-content:flex-end;gap:.3em;white-space:nowrap}
+.totals .ratio{justify-content:flex-start}
+.desk-body ol+h3{margin-top:16px}
+.dock-actions{display:contents}
+@media(min-width:661px){
+ .ledger{grid-template-columns:minmax(6.5rem,7.5rem) minmax(0,1fr) minmax(5.6rem,6.6rem) minmax(5.9rem,6.6rem) 16px;gap:10px}
+ .ledger>span:nth-child(1),.ledger>span:nth-child(2),.ledger>span:nth-child(3){min-width:0;overflow-wrap:anywhere}
+}
+@media(min-width:901px) and (max-width:1160px){
+ .ledger{grid-template-columns:minmax(5.5rem,6.5rem) minmax(0,1fr) minmax(4rem,5.5rem) minmax(4.9rem,5.5rem) 14px;gap:7px}
+}
+/* Use the same native expandable affordance everywhere except the existing
+   reference desk (which already has its own icon) and invisible source bank. */
+details:not(.desk):not(.evidence-panel):not(#dialog-bank)>summary{
+ display:block;position:relative;padding-right:26px;list-style:none;cursor:pointer
+}
+details:not(.desk):not(.evidence-panel):not(#dialog-bank)>summary::-webkit-details-marker{display:none}
+details:not(.desk):not(.evidence-panel):not(#dialog-bank)>summary::after{
+ content:"";display:block;position:absolute;right:5px;top:50%;width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-65%) rotate(45deg)
+}
+details[open]:not(.desk):not(.evidence-panel):not(#dialog-bank)>summary::after{transform:translateY(-35%) rotate(225deg)}
+.desk .desk-body details>summary{display:block;padding-right:26px}

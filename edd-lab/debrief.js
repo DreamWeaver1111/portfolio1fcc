@@ -1,6 +1,6 @@
 export const independence = "AML with Sarah is independent. The views expressed are Sarah Slate’s own. They do not represent any current or former employer. References to public sources or named organizations do not imply endorsement."
-import {ratings,comparison,disclaimer,findingKinds} from './case.js?v=12'
-import {esc,entry,source} from './evidence.js?v=12'
+import {ratings,comparison,disclaimer,findingKinds} from './case.js?v=15'
+import {esc,entry,source} from './evidence.js?v=17'
 import {icon as i} from './icons.js'
 
 export const aiNotice = 'AI generated this fictional case and its sample analysis. They may contain errors. Weigh the evidence yourself and check current guidance. This exercise provides no legal, regulatory or professional advice.'
@@ -26,22 +26,22 @@ const narrative = [
 const archivedLink='<p>Source: <button type="button" class="quiet archived-link" data-do="inspect" data-id="M1">https://westmeretradeledger.example/archive/m1</button></p>'
 const tags=(s,ids)=>ids.length?`<div class="tags">${ids.map(id=>`<button data-do="inspect" data-id="${id}" aria-label="Read ${source(id)}${id.startsWith('R')&&!s.asked.includes(id)?', not requested':''}" title="${source(id)}">${i('file',14)}${id}${id.startsWith('R')&&!s.asked.includes(id)?' · not requested':''}</button>`).join('')}</div>`:''
 export const recap=s=>`<details class="recap"><summary>Your case record · ${s.flags.length} finding${s.flags.length===1?'':'s'}</summary>
- ${findingKinds.map(([k,label])=>`<h4>${label}</h4>${s.flags.filter(f=>(f.kind||'red')===k).map(f=>`<p><b>${source(f.id)}</b></p><p class="literal">${esc(f.text)}</p>`).join('')||'<p>None recorded.</p>'}`).join('')}
+ ${findingKinds.map(([k,label])=>`<h4>${label}</h4>${s.flags.filter(f=>(f.kind||'red')===k).map(f=>`<p><b>${source(f.id)}</b></p><p class="literal user-text" translate="no">${esc(f.text)}</p>`).join('')||'<p>None recorded.</p>'}`).join('')}
  <h4>Information requested</h4><p>${s.asked.map(id=>entry(id).title).join(' · ')||'None'}</p>
- <h4>Retained public records</h4><p>${s.retained.map(id=>source(id)).join(' · ')||'None'}</p><h4>Search history</h4><p>${s.searches.map(x=>esc(x.q)+' ('+x.count+')').join(' · ')||'None'}</p><h4>Case notes</h4><p class="literal">${esc(s.notes)||'No notes recorded.'}</p></details>`
+ <h4>Retained public records</h4><p>${s.retained.map(id=>source(id)).join(' · ')||'None'}</p><h4>Search history</h4>${s.searches.length?'<p class="user-text" translate="no">'+s.searches.map(x=>esc(x.q)+' ('+x.count+')').join(' · ')+'</p>':'<p>None</p>'}<h4>Case notes</h4>${s.notes?'<p class="literal user-text" translate="no">'+esc(s.notes)+'</p>':'<p>No notes recorded.</p>'}</details>`
 export function debrief(s){
- return `<div class="decision"><span class="kicker">Your escalation decision</span><h3>${ratings[s.rating][0]}</h3>
- <p class="literal">${esc(s.why)}</p><h4>Your risk-factor updates</h4><p class="literal">${esc(s.factors)}</p><h4>Your EDD narrative</h4><p class="literal">${esc(s.narrative)}</p>${s.next.trim()?`<h4>Your next steps</h4><p class="literal">${esc(s.next)}</p>`:''}${recap(s)}</div>
+ return `<div class="decision"><span class="kicker">Your escalation decision</span><h3 ${s.rating===0?"":"hidden"}>${ratings[0][0]}</h3><h3 ${s.rating===1?"":"hidden"}>Refer for consideration of a suspicious activity report (SAR)</h3>
+ <p class="literal user-text" translate="no">${esc(s.why)}</p><h4>Your risk-factor updates</h4><p class="literal user-text" translate="no">${esc(s.factors)}</p><h4>Your EDD narrative</h4><p class="literal user-text" translate="no">${esc(s.narrative)}</p>${s.next.trim()?`<h4>Your next steps</h4><p class="literal user-text" translate="no">${esc(s.next)}</p>`:''}${recap(s)}</div>
  <div class="sample">
  <span class="kicker">${sampleLabel}</span><h3>Update risk factors; no referral at this time</h3>
  <p>The sample analysis includes all four information request responses received through October 21, 2026. Your escalation decision may differ. Which findings influenced your decision?</p>
- <div class="hint"><b>Compare your judgment</b><p>${comparison[s.rating]}</p></div>
+ <div class="hint"><b>Compare your judgment</b><p ${s.rating===0?"":"hidden"}>${comparison[0]}</p><p ${s.rating===1?"":"hidden"}>${comparison[1]}</p></div>
  ${sample.map(([heading,body,refs])=>`<h4>${heading}</h4><p>${body}</p>${tags(s,refs)}`).join('')}
  <h3>Sample EDD Narrative</h3><p class="fine">Illustrative professional write-up based on the complete available record, including archive searches and all four request responses. Excluded matches belong in the supporting file, not the narrative.</p>${narrative.map(([h,b,refs],j)=>`<h4>${h}</h4><p>${b}</p>${j===2?archivedLink:""}${tags(s,refs)}`).join("")}<div class="hint transfer"><b>Reassessment scenario</b><p>Suppose an existing customer record establishing authorization for AW-426 is located and verified on October 22. What concern remains, and how would you adjust monitoring?</p>
  <details><summary>Review sample reassessment</summary><p>${changedFactsAnswer}</p></details></div>
  </div>
  <p class="fine">${disclaimer} ${independence} ${aiNotice}</p>
- <p class="case-links"><a href="terms.html" target="_blank" rel="noopener noreferrer">Terms of Use</a><a href="terms.html#privacy" target="_blank" rel="noopener noreferrer">Lab privacy</a><a target="_blank" rel="noopener noreferrer" href="/privacy.html">Site privacy policy</a><a target="_blank" rel="noopener noreferrer" href="/accessibility.html">Accessibility</a></p>`
+ <p class="case-links"><a href="terms.html" target="_blank" rel="noopener noreferrer">Terms of Use</a><a href="terms.html#privacy" target="_blank" rel="noopener noreferrer">Lab privacy</a><a target="_blank" rel="noopener noreferrer" href="https://www.sarahslate.com/privacy.html">Site privacy policy</a><a target="_blank" rel="noopener noreferrer" href="https://www.sarahslate.com/accessibility.html">Accessibility</a></p>`
 }
 export const reviewText=s=>[
  'AML with Sarah | EDD Case Lab','Fictional EDD Training Exercise - Case 001   /   Alderwick Coffee Co.   /   Review opened October 15, 2026',disclaimer,aiNotice,independence,
@@ -53,5 +53,6 @@ export const reviewText=s=>[
  sampleLabel+'   /   Risk-factor updates and targeted follow-up','One possible assessment based on the complete available evidence through October 21, 2026. There is no single correct answer.',
  comparison[s.rating],...sample.map(([h,p,refs])=>h+'\n'+p+(refs.length?'\nEvidence  ·  '+refs.join(', '):'')), 'SAMPLE EDD NARRATIVE',...narrative.map(([h,p,refs])=>h+'\n'+p+'\nEvidence: '+refs.join(', ')+(refs.includes('M1')?'\nSource: https://westmeretradeledger.example/archive/m1':'')), 'Reassessment scenario\nSuppose an existing customer record establishing authorization for AW-426 is located and verified on October 22. What concern remains, and how would you adjust monitoring?\n'+changedFactsAnswer
 ].filter(Boolean).join('\n\n')
+
 
 
